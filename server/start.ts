@@ -25,17 +25,32 @@ async function startServer() {
   // Serve static dist folder in production standalone mode
   const distPath = path.resolve(__dirname, '../dist');
   app.use(express.static(distPath));
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api') || req.path === '/health' || req.path.startsWith('/uploads')) {
+      return next();
+    }
     res.sendFile(path.join(distPath, 'index.html'));
   });
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`=================================================`);
-    console.log(` My Computer Server running on http://localhost:${PORT}`);
-    console.log(` API Endpoints active at http://localhost:${PORT}/api`);
+    console.log(` My Computer Server running on port ${PORT}`);
+    console.log(` API Endpoints active at /api`);
+    console.log(` Healthcheck active at /health and /api/health`);
     console.log(`=================================================`);
   });
+
+  // Graceful shutdown handling for Render zero-downtime deploys
+  const handleShutdown = (signal: string) => {
+    console.log(`[Server] Received ${signal}. Closing HTTP server gracefully...`);
+    server.close(() => {
+      console.log('[Server] HTTP server closed.');
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+  process.on('SIGINT', () => handleShutdown('SIGINT'));
 }
 
 startServer();

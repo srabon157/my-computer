@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { PhoneCall, Mail, MapPin, Send, MessageSquare, Clock } from 'lucide-react';
 
@@ -30,7 +30,7 @@ export const ContactPage: React.FC = () => {
           <PhoneCall className="w-5 h-5 animate-pulse" />
           <div>
             <span className="text-[10px] block uppercase opacity-80">Hotline Number</span>
-            <span className="text-base font-extrabold">16789 / +880 1711-000111</span>
+            <span className="text-base font-extrabold">16789 / +880 9678-000111</span>
           </div>
         </div>
       </div>
@@ -51,7 +51,7 @@ export const ContactPage: React.FC = () => {
 
               <div className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-orange-500 shrink-0" />
-                <span className="font-semibold text-slate-900">support@mycomputerbd.com</span>
+                <span className="font-semibold text-slate-900">support@mycomputer.com.bd</span>
               </div>
 
               <div className="flex items-center gap-3">

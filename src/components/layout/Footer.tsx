@@ -15,9 +15,19 @@ import {
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { setCurrentView, setFilters } = useStore();
+  const { setCurrentView, setFilters, getCardsBySection } = useStore();
+  const valueCards = getCardsBySection('value-proposition');
   const { containerRef: valueRef, inView: valueInView } = useStaggerReveal<HTMLDivElement>(4);
   const { ref: colRef, inView: colInView } = useScrollReveal<HTMLDivElement>();
+
+  const renderIcon = (iconName?: string) => {
+    switch (iconName) {
+      case 'Truck': return <Truck className="w-5 h-5" />;
+      case 'CreditCard': return <CreditCard className="w-5 h-5" />;
+      case 'RotateCcw': return <RotateCcw className="w-5 h-5" />;
+      default: return <ShieldCheck className="w-5 h-5" />;
+    }
+  };
 
   return (
     <footer className="bg-white text-slate-900 pt-10 pb-10 border-t border-slate-200 mt-6">
@@ -25,45 +35,70 @@ export const Footer: React.FC = () => {
         
         {/* 1. Value Proposition Banner */}
         <div ref={valueRef} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 p-6 rounded-2xl bg-gradient-to-r from-blue-50/90 via-sky-50/70 to-indigo-50/90 border border-blue-100 shadow-xs">
-          <div className={`stagger-item ${valueInView ? 'in-view' : ''} flex items-center space-x-3.5`}>
-            <div className="p-3 rounded-xl bg-blue-100 text-blue-700 shadow-xs">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">100% Genuine Tech</h4>
-              <p className="text-[11px] text-slate-700 font-semibold">Official Brand Warranty</p>
-            </div>
-          </div>
+          {valueCards && valueCards.length > 0 ? (
+            valueCards.map((card, idx) => (
+              <div 
+                key={card.id || idx} 
+                className={`stagger-item ${valueInView ? 'in-view' : ''} flex items-center space-x-3.5`}
+              >
+                <div 
+                  className="p-3 rounded-xl shadow-xs"
+                  style={{
+                    backgroundColor: card.backgroundColor || '#eff6ff',
+                    color: card.accentColor || '#2563eb'
+                  }}
+                >
+                  {renderIcon(card.icon)}
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">{card.title}</h4>
+                  <p className="text-[11px] text-slate-700 font-semibold">{card.subtitle || card.description}</p>
+                </div>
+              </div>
+            ))
+          ) : (
+            <>
+              <div className={`stagger-item ${valueInView ? 'in-view' : ''} flex items-center space-x-3.5`}>
+                <div className="p-3 rounded-xl bg-blue-100 text-blue-700 shadow-xs">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">100% Genuine Tech</h4>
+                  <p className="text-[11px] text-slate-700 font-semibold">Official Brand Warranty</p>
+                </div>
+              </div>
 
-          <div className={`stagger-item ${valueInView ? 'in-view' : ''} flex items-center space-x-3.5`}>
-            <div className="p-3 rounded-xl bg-orange-100 text-orange-700 shadow-xs">
-              <Truck className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">Fast BD Delivery</h4>
-              <p className="text-[11px] text-slate-700 font-semibold">24h Dhaka, 48h Nationwide</p>
-            </div>
-          </div>
+              <div className={`stagger-item ${valueInView ? 'in-view' : ''} flex items-center space-x-3.5`}>
+                <div className="p-3 rounded-xl bg-orange-100 text-orange-700 shadow-xs">
+                  <Truck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">Fast BD Delivery</h4>
+                  <p className="text-[11px] text-slate-700 font-semibold">24h Dhaka, 48h Nationwide</p>
+                </div>
+              </div>
 
-          <div className={`stagger-item ${valueInView ? 'in-view' : ''} flex items-center space-x-3.5`}>
-            <div className="p-3 rounded-xl bg-emerald-100 text-emerald-700 shadow-xs">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">0% EMI Available</h4>
-              <p className="text-[11px] text-slate-700 font-semibold">18+ Partner Banks</p>
-            </div>
-          </div>
+              <div className={`stagger-item ${valueInView ? 'in-view' : ''} flex items-center space-x-3.5`}>
+                <div className="p-3 rounded-xl bg-emerald-100 text-emerald-700 shadow-xs">
+                  <CreditCard className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">0% EMI Available</h4>
+                  <p className="text-[11px] text-slate-700 font-semibold">18+ Partner Banks</p>
+                </div>
+              </div>
 
-          <div className={`stagger-item ${valueInView ? 'in-view' : ''} flex items-center space-x-3.5`}>
-            <div className="p-3 rounded-xl bg-purple-100 text-purple-700 shadow-xs">
-              <RotateCcw className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">Easy Returns</h4>
-              <p className="text-[11px] text-slate-700 font-semibold">7 Days Replacement</p>
-            </div>
-          </div>
+              <div className={`stagger-item ${valueInView ? 'in-view' : ''} flex items-center space-x-3.5`}>
+                <div className="p-3 rounded-xl bg-purple-100 text-purple-700 shadow-xs">
+                  <RotateCcw className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">Easy Returns</h4>
+                  <p className="text-[11px] text-slate-700 font-semibold">7 Days Replacement</p>
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         {/* 2. Main Footer Columns */}
@@ -76,7 +111,7 @@ export const Footer: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-800 font-medium leading-relaxed max-w-sm">
-              My Computer is Bangladesh’s premier technology destination. We deliver top-tier Gaming Laptops, Custom PC Components, Apple MacBooks, Smart TVs, Inverter ACs, and CCTV Security Systems with unmatched official warranty support.
+              My Computer is Bangladesh’s premier technology destination. We deliver top-tier Smart Cameras, Enterprise Networking, Licensed Software, Servers, High-Speed Storage, Accessories, Gadgets &amp; Gaming Gear with unmatched official warranty support.
             </p>
 
             <div className="space-y-2 text-xs">
@@ -102,33 +137,33 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <button onClick={() => { setFilters(p => ({ ...p, category: 'laptop' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3 h-3 text-slate-400" /> Gaming Laptops
+                <button onClick={() => { setFilters(p => ({ ...p, category: 'camera' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
+                  <ChevronRight className="w-3 h-3 text-slate-400" /> Cameras &amp; Security
                 </button>
               </li>
               <li>
-                <button onClick={() => { setFilters(p => ({ ...p, category: 'processor' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3 h-3 text-slate-400" /> Intel &amp; Ryzen Processors
+                <button onClick={() => { setFilters(p => ({ ...p, category: 'networking' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
+                  <ChevronRight className="w-3 h-3 text-slate-400" /> Routers &amp; Networking
                 </button>
               </li>
               <li>
-                <button onClick={() => { setFilters(p => ({ ...p, category: 'graphics-card' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3 h-3 text-slate-400" /> NVIDIA RTX Graphics Cards
+                <button onClick={() => { setFilters(p => ({ ...p, category: 'software' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
+                  <ChevronRight className="w-3 h-3 text-slate-400" /> Genuine Software
                 </button>
               </li>
               <li>
-                <button onClick={() => { setFilters(p => ({ ...p, category: 'monitor' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3 h-3 text-slate-400" /> 240Hz OLED Monitors
+                <button onClick={() => { setFilters(p => ({ ...p, category: 'server' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
+                  <ChevronRight className="w-3 h-3 text-slate-400" /> Enterprise Servers
                 </button>
               </li>
               <li>
-                <button onClick={() => { setFilters(p => ({ ...p, category: 'tv-appliance' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3 h-3 text-slate-400" /> Smart OLED &amp; QLED TVs
+                <button onClick={() => { setFilters(p => ({ ...p, category: 'storage' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
+                  <ChevronRight className="w-3 h-3 text-slate-400" /> NVMe SSDs &amp; NAS
                 </button>
               </li>
               <li>
-                <button onClick={() => setCurrentView('pc-builder')} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors font-semibold text-blue-600">
-                  <ChevronRight className="w-3 h-3 text-blue-500" /> Custom PC Builder
+                <button onClick={() => { setFilters(p => ({ ...p, category: 'gaming' })); setCurrentView('shop'); }} className="hover:text-blue-600 flex items-center gap-1.5 transition-colors">
+                  <ChevronRight className="w-3 h-3 text-slate-400" /> Esports Gaming Gear
                 </button>
               </li>
             </ul>
@@ -196,23 +231,16 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* 3. Payment Partners */}
-        <div className="pt-6 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 text-center md:text-left">
-            <span className="text-xs font-bold text-slate-800">Accepted Payment Methods &amp; Banking Partners:</span>
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-black text-xs text-pink-600">bKash</span>
-              <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-black text-xs text-orange-600">Nagad</span>
-              <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-black text-xs text-purple-600">Rocket</span>
-              <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-black text-xs text-blue-600">Visa / Mastercard</span>
-              <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-black text-xs text-emerald-600">SSLCommerz</span>
-              <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-bold text-xs text-slate-900">Cash on Delivery</span>
-            </div>
+        {/* 3. Authorized Importer & Compliance */}
+        <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-700">
+          <div className="text-center sm:text-left">
+            <p className="font-extrabold text-slate-950 text-sm">Authorized Technology Importer &amp; Retailer</p>
+            <p className="text-[11px] text-slate-600 font-medium">100% Genuine Products with Official Brand Warranty across Bangladesh</p>
           </div>
 
-          <div className="text-xs text-slate-700 text-center md:text-right font-medium">
-            <p className="font-bold text-slate-950">Authorized Tech Importer &amp; Retailer</p>
-            <p className="text-[11px] text-slate-600">Trade License: TRAD/DNCC/024881/2023</p>
+          <div className="text-center sm:text-right font-medium">
+            <p className="font-bold text-slate-900">Trade License: TRAD/DNCC/024881/2023</p>
+            <p className="text-[11px] text-slate-500">Registered Enterprise Tax ID: 748192038102</p>
           </div>
         </div>
 

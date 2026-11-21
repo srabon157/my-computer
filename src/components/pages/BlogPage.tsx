@@ -1,8 +1,8 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { BLOG_POSTS } from '../../data/mockData';
 import type { BlogPost } from '../../types';
-import { Calendar, User, Clock, ArrowRight, Tag, BookOpen } from 'lucide-react';
+import { Calendar, User, Clock, ArrowRight, Tag, BookOpen, X } from 'lucide-react';
 
 export const BlogPage: React.FC = () => {
   const { language } = useStore();
@@ -32,9 +32,10 @@ export const BlogPage: React.FC = () => {
           <div className="bg-white max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-3xl p-6 md:p-8 border border-slate-200 shadow-2xl space-y-6 relative">
             <button
               onClick={() => setSelectedPost(null)}
-              className="absolute top-4 right-4 p-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900"
+              className="absolute top-4 right-4 p-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors"
+              aria-label="Close modal"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
 
             <img

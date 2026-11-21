@@ -25,17 +25,19 @@ export const EzvizCameraShowcase: React.FC = () => {
     setQuickViewProduct,
     setFilters,
     setCurrentView,
-    language
+    language,
+    products
   } = useStore();
 
   const [activeTab, setActiveTab] = useState<'all' | 'indoor' | 'outdoor' | 'cellular-solar' | 'poe-doorbell'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [addedId, setAddedId] = useState<string | null>(null);
 
-  // Filter all EZVIZ products
+  // Filter all EZVIZ products from database
   const ezvizProducts = useMemo(() => {
-    return PRODUCTS.filter(p => p.brand === 'EZVIZ' || p.subcategory === 'ezviz-camera');
-  }, []);
+    const list = products && products.length > 0 ? products : PRODUCTS;
+    return list.filter(p => p.brand === 'EZVIZ' || p.subcategory === 'ezviz-camera' || p.category === 'camera');
+  }, [products]);
 
   // Filter by active tab & search
   const filteredList = useMemo(() => {
@@ -313,7 +315,7 @@ export const EzvizCameraShowcase: React.FC = () => {
                   <div className="pt-2 bg-slate-50 -mx-4 -mb-4 p-4 rounded-b-2xl border-t border-slate-200 space-y-3">
                     <div className="flex items-baseline justify-between">
                       <div>
-                        <span className="text-[10px] text-slate-600 font-extrabold block uppercase tracking-wider">Sale Price</span>
+                        <span className="text-[10px] text-slate-500 font-bold block uppercase tracking-wider">Price</span>
                         <div className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">
                           ৳{product.discountPrice.toLocaleString()}
                         </div>

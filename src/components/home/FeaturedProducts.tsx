@@ -3,84 +3,111 @@ import { useStore } from '../../context/StoreContext';
 import { PRODUCTS } from '../../data/mockData';
 import { ProductCard } from '../shop/ProductCard';
 import { useScrollReveal, useStaggerReveal } from '../../hooks/useScrollReveal';
-import { Sparkles, ChevronRight } from 'lucide-react';
+import {
+  Sparkles,
+  ChevronRight,
+  Layers,
+  Camera,
+  Wifi,
+  Gamepad2,
+  HardDrive,
+  Keyboard
+} from 'lucide-react';
 
 const TABS = [
-  { id: 'all',        label: { EN: 'All',       BN: 'সকল' },        emoji: '🛒', color: 'blue' },
-  { id: 'laptop',     label: { EN: 'Laptops',   BN: 'ল্যাপটপ' },     emoji: '💻', color: 'blue' },
-  { id: 'components', label: { EN: 'PC Parts',  BN: 'পিসি পার্টস' }, emoji: '⚙️', color: 'blue' },
-  { id: 'gaming',     label: { EN: 'Gaming',    BN: 'গেমিং' },       emoji: '🎮', color: 'purple' },
-  { id: 'smart-home', label: { EN: 'TV & AC',   BN: 'টিভি ও এসি' },  emoji: '📺', color: 'emerald' },
+  { id: 'all', label: { EN: 'All Featured', BN: 'সকল পণ্য' }, icon: Layers },
+  { id: 'camera', label: { EN: 'Cameras & Security', BN: 'ক্যামেরা ও সিকিউরিটি' }, icon: Camera },
+  { id: 'networking', label: { EN: 'Networking & Fiber', BN: 'নেটওয়ার্কিং' }, icon: Wifi },
+  { id: 'gaming', label: { EN: 'Gaming Systems', BN: 'গেমিং গিয়ার' }, icon: Gamepad2 },
+  { id: 'storage', label: { EN: 'Storage & SSDs', BN: 'স্টোরেজ' }, icon: HardDrive },
+  { id: 'accessories', label: { EN: 'Workstation Peripherals', BN: 'এক্সেসরিজ' }, icon: Keyboard },
 ] as const;
 
 type TabId = typeof TABS[number]['id'];
 
 export const FeaturedProducts: React.FC = () => {
-  const { setCurrentView, setFilters, language } = useStore();
+  const { setCurrentView, setFilters, language, products } = useStore();
   const [activeTab, setActiveTab] = useState<TabId>('all');
 
-  const filtered = PRODUCTS.filter(p => {
-    if (activeTab === 'laptop') return p.category === 'laptop';
-    if (activeTab === 'components') return ['processor', 'graphics-card', 'motherboard', 'ram', 'storage'].includes(p.category);
-    if (activeTab === 'gaming') return p.isGaming;
-    if (activeTab === 'smart-home') return p.isSmartHome || ['tv-appliance', 'air-conditioner', 'cctv-security'].includes(p.category);
-    return true;
+  const productList = products && products.length > 0 ? products : PRODUCTS;
+  const filtered = productList.filter(p => {
+    if (p.isVisible === false) return false;
+    if (activeTab === 'all') return true;
+    if (activeTab === 'camera') return p.category === 'camera';
+    if (activeTab === 'networking') return p.category === 'networking' || p.category === 'onu-device';
+    if (activeTab === 'gaming') return p.isGaming || p.category === 'gaming';
+    if (activeTab === 'storage') return p.category === 'storage';
+    if (activeTab === 'accessories') return p.category === 'accessories' || p.category === 'keyboard-mouse' || p.category === 'headphone-audio';
+    return p.category === activeTab;
   });
 
   const { ref: headerRef, inView: headerInView } = useScrollReveal<HTMLDivElement>();
   const { containerRef, inView: gridInView } = useStaggerReveal<HTMLDivElement>(8);
 
+  const handleTabClick = (tabId: TabId) => {
+    setActiveTab(tabId);
+  };
+
+  const handleViewCategory = () => {
+    if (activeTab === 'all') {
+      setFilters(prev => ({ ...prev, category: null }));
+    } else {
+      setFilters(prev => ({ ...prev, category: activeTab }));
+    }
+    setCurrentView('shop');
+  };
+
   return (
-    <section>
+    <section className="bg-white rounded-3xl p-5 sm:p-7 md:p-8 border border-slate-200/90 shadow-xs">
       {/* Header & Tabs */}
       <div
         ref={headerRef}
-        className={`flex flex-col gap-3 mb-5 transition-all duration-700 ${
-          headerInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+        className={`flex flex-col gap-4 mb-6 transition-all duration-700 ${
+          headerInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
       >
         {/* Title row */}
-        <div className="flex items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Sparkles
-              className="w-5 h-5 text-orange-500 flex-shrink-0"
-              style={{ animation: headerInView ? 'iconSpinPop 0.6s 0.2s cubic-bezier(0.34,1.56,0.64,1) both' : 'none' }}
-            />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 flex-shrink-0">
+              <Sparkles className="w-5 h-5" />
+            </div>
             <div>
-              <h2 className={`text-lg sm:text-xl md:text-2xl font-black tracking-tight text-slate-950 animated-underline ${headerInView ? 'in-view' : ''}`}>
-                {language === 'EN' ? 'Featured Technology' : 'বিশেষ আকর্ষণ'}
+              <h2 className="text-lg sm:text-xl md:text-2xl font-black tracking-tight text-slate-950">
+                {language === 'EN' ? 'Featured Technology Collection' : 'বিশেষ প্রযুক্তি সংগ্রহ'}
               </h2>
-              <p className="text-xs text-slate-600 font-medium mt-0.5 hidden sm:block">
-                Top laptops, components &amp; gadgets with BD official warranty
+              <p className="text-xs text-slate-600 font-medium mt-0.5">
+                Official BD distributor stock with full manufacturer warranty
               </p>
             </div>
           </div>
+
           <button
-            onClick={() => { setFilters(p => ({ ...p, category: null })); setCurrentView('shop'); }}
-            className="text-xs font-bold text-blue-600 hover:text-orange-600 flex items-center gap-1 group transition-colors whitespace-nowrap flex-shrink-0"
+            onClick={handleViewCategory}
+            className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors self-start sm:self-auto cursor-pointer"
           >
-            <span className="hidden sm:inline">{language === 'EN' ? 'View All' : 'সবগুলো'}</span>
-            <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            <span>{language === 'EN' ? 'Explore Category' : 'ক্যাটাগরি দেখুন'}</span>
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          {TABS.map((tab, i) => {
+        {/* Tab pills */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+          {TABS.map(tab => {
+            const Icon = tab.icon;
             const isActive = activeTab === tab.id;
-            const colorMap: Record<string, string> = {
-              blue:    isActive ? 'bg-blue-600 text-white shadow-md'   : 'bg-white text-slate-700 border border-slate-200 hover:border-blue-300',
-              purple:  isActive ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-slate-700 border border-slate-200 hover:border-purple-300',
-              emerald: isActive ? 'bg-emerald-600 text-white shadow-md': 'bg-white text-slate-700 border border-slate-200 hover:border-emerald-300',
-            };
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${colorMap[tab.color]} hover:-translate-y-0.5 active:translate-y-0`}
-                style={{ transitionDelay: `${i * 0.04}s` }}
+                onClick={() => handleTabClick(tab.id)}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? 'bg-slate-900 text-white shadow-md'
+                    : 'bg-slate-100 hover:bg-slate-200/70 text-slate-700'
+                }`}
               >
-                {tab.emoji} {language === 'EN' ? tab.label.EN : tab.label.BN}
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-blue-400' : 'text-slate-500'}`} />
+                <span>{tab.label[language]}</span>
               </button>
             );
           })}
@@ -90,35 +117,16 @@ export const FeaturedProducts: React.FC = () => {
       {/* Grid */}
       <div
         ref={containerRef}
-        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 sm:gap-6 lg:gap-7 gap-y-7"
-        key={activeTab}
+        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"
       >
-        {filtered.slice(0, 8).map((product, idx) => (
+        {filtered.slice(0, 8).map(product => (
           <div
             key={product.id}
-            className="stagger-item in-view"
-            style={{ transitionDelay: `${idx * 0.06}s` }}
+            className={`stagger-item ${gridInView ? 'in-view' : ''}`}
           >
             <ProductCard product={product} />
           </div>
         ))}
-      </div>
-
-      {/* View All */}
-      <div className={`mt-4 text-center transition-all duration-700 delay-300 ${gridInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-        <button
-          onClick={() => {
-            const catMap: Record<TabId, string | null> = {
-              all: null, laptop: 'laptop', components: 'processor', gaming: 'gaming-pc', 'smart-home': 'tv-appliance'
-            };
-            setFilters(p => ({ ...p, category: catMap[activeTab] }));
-            setCurrentView('shop');
-          }}
-          className="inline-flex items-center gap-2 bg-slate-900 hover:bg-blue-600 text-white font-bold text-sm px-8 py-3 rounded-2xl transition-all shadow-md hover:shadow-blue-500/25 hover:-translate-y-0.5 active:translate-y-0"
-        >
-          <span>{language === 'EN' ? 'See All Products in Category' : 'সকল পণ্য দেখুন'}</span>
-          <ChevronRight className="w-4 h-4" />
-        </button>
       </div>
     </section>
   );

@@ -7,11 +7,10 @@ import { MobileNav } from './components/layout/MobileNav';
 // Home Section Components
 import { HeroSlider } from './components/home/HeroSlider';
 import { CategoryGrid } from './components/home/CategoryGrid';
-import { FlashSale } from './components/home/FlashSale';
+import { BestSellers } from './components/home/BestSellers';
 import { FeaturedProducts } from './components/home/FeaturedProducts';
-import { LaptopShowcase } from './components/home/LaptopShowcase';
+import { NetworkingShowcase } from './components/home/NetworkingShowcase';
 import { GamingZone } from './components/home/GamingZone';
-import { SmartHome } from './components/home/SmartHome';
 import { EzvizCameraShowcase } from './components/home/EzvizCameraShowcase';
 import { LgMonitorPage } from './components/pages/LgMonitorPage';
 import { AsusMonitorPage } from './components/pages/AsusMonitorPage';
@@ -39,7 +38,7 @@ import { ToastContainer } from './components/extra/ToastContainer';
 import { LiveChatWidget } from './components/extra/LiveChatWidget';
 
 const MainContent: React.FC = () => {
-  const { currentView } = useStore();
+  const { currentView, siteSettings } = useStore();
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const [pageKey, setPageKey] = useState(0);
@@ -55,19 +54,20 @@ const MainContent: React.FC = () => {
 
   const renderView = () => {
     switch (currentView) {
-      case 'home':
+      case 'home': {
+        const sec = siteSettings?.homepage?.sections || {};
         return (
           <div className="w-full flex flex-col gap-10 sm:gap-14 lg:gap-16">
-            <HeroSlider />
-            <CategoryGrid />
-            <FlashSale />
+            {sec.heroSlider !== false && <HeroSlider />}
+            {sec.featuredCategories !== false && <CategoryGrid />}
+            {sec.latestArrivals !== false && <BestSellers />}
             <EzvizCameraShowcase />
-            <FeaturedProducts />
-            <LaptopShowcase />
-            <GamingZone />
-            <SmartHome />
+            {sec.featuredProducts !== false && <FeaturedProducts />}
+            <NetworkingShowcase />
+            {sec.gamingZone !== false && <GamingZone />}
           </div>
         );
+      }
       case 'lg-monitors':
         return <LgMonitorPage />;
       case 'asus-monitors':
@@ -105,12 +105,22 @@ const MainContent: React.FC = () => {
           <div className="flex flex-col gap-5 sm:gap-7">
             <HeroSlider />
             <CategoryGrid />
-            <FlashSale />
+            <BestSellers />
             <FeaturedProducts />
           </div>
         );
     }
   };
+
+  // Dedicated Full-Screen View for Admin Dashboard (Prevents Storefront Layout & Animation Stacking Issues)
+  if (currentView === 'admin') {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+        <AdminPage />
+        <ToastContainer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-950 font-sans">

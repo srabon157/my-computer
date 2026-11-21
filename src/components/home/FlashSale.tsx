@@ -6,10 +6,11 @@ import { useScrollReveal, useStaggerReveal } from '../../hooks/useScrollReveal';
 import { Sparkles, ChevronRight } from 'lucide-react';
 
 export const FlashSale: React.FC = () => {
-  const { setCurrentView, setFilters, language } = useStore();
+  const { setCurrentView, setFilters, language, products } = useStore();
 
-  const trendingProducts = PRODUCTS.filter(
-    p => p.isFlashSale || p.badge === 'Hot' || p.badge === 'Best Seller'
+  const productList = products && products.length > 0 ? products : PRODUCTS;
+  const trendingProducts = productList.filter(
+    p => p.isVisible !== false && (p.isFlashSale || p.badge === 'Hot' || p.badge === 'Best Seller' || p.isFeatured)
   ).slice(0, 4);
 
   const { ref: headerRef, inView: headerInView } = useScrollReveal<HTMLDivElement>();

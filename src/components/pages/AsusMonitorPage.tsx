@@ -14,7 +14,8 @@ import {
   RotateCcw,
   Sparkles,
   Eye,
-  SlidersHorizontal
+  SlidersHorizontal,
+  X
 } from 'lucide-react';
 
 export const AsusMonitorPage: React.FC = () => {
@@ -379,8 +380,9 @@ export const AsusMonitorPage: React.FC = () => {
             <button
               onClick={() => setPreviewMonitor(null)}
               className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center transition-colors text-sm"
+              aria-label="Close modal"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
 
             <div className="flex flex-col sm:flex-row gap-6 items-center">

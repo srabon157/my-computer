@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useStore } from '../../context/StoreContext';
 import { X, Star, ShoppingCart, ShieldCheck, Check } from 'lucide-react';
 
@@ -6,12 +7,22 @@ export const ProductDetailModal: React.FC = () => {
   const { quickViewProduct, setQuickViewProduct, addToCart, openProductDetail } = useStore();
   const [selectedImgIdx, setSelectedImgIdx] = useState(0);
 
+  useEffect(() => {
+    if (quickViewProduct) {
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = '';
+      };
+    }
+  }, [quickViewProduct]);
+
   if (!quickViewProduct) return null;
 
   const product = quickViewProduct;
+  const displayPrice = product.discountPrice || product.regularPrice || (product as any).price || 0;
 
-  return (
-    <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
       <div className="bg-white w-full max-w-3xl rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col md:flex-row relative max-h-[90vh]">
         
         {/* Close Button */}
@@ -82,11 +93,11 @@ export const ProductDetailModal: React.FC = () => {
             {/* Pricing */}
             <div className="my-4">
               <div className="flex items-baseline space-x-3">
-                <span className="font-black text-2xl text-slate-950">৳{product.discountPrice.toLocaleString()}</span>
+                <span className="font-black text-2xl text-slate-950">৳{displayPrice.toLocaleString()}</span>
               </div>
               <p className="text-xs text-slate-700 font-semibold mt-1 flex items-center gap-1">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>{product.warranty} · Official Warranty</span>
+                <span>{product.warranty || 'Official Brand Warranty'}</span>
               </p>
             </div>
           </div>
@@ -116,6 +127,7 @@ export const ProductDetailModal: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

@@ -2,339 +2,69 @@ import type { Product, Category, Brand, BlogPost, StoreLocation, Coupon, Order }
 
 export const CATEGORIES: Category[] = [
   {
-    id: 'desktop',
-    name: 'Desktop',
-    nameBn: 'ডেস্কটপ',
-    icon: 'Monitor',
-    image: 'https://images.unsplash.com/photo-1587831990711-23ca6441447b?q=80&w=600&auto=format&fit=crop',
-    itemCount: 94,
-    popular: true,
-    subCategories: [
-      { id: 'brand-pc', name: 'Brand PC (Dell, HP, Asus, Acer, Lenovo)', nameBn: 'ব্র্যান্ড পিসি' },
-      { id: 'custom-pc', name: 'Custom Built Desktop Rig', nameBn: 'কাস্টম পিসি' },
-      { id: 'all-in-one', name: 'All-in-One PC', nameBn: 'অল-ইন-ওয়ান পিসি' },
-      { id: 'apple-mac', name: 'Apple Mac Mini / Studio / iMac', nameBn: 'অ্যাপল ম্যাক' },
-      { id: 'mini-pc', name: 'Portable Mini PC', nameBn: 'মিনি পিসি' },
-      { id: 'gaming-desktop', name: 'High Performance Gaming PC', nameBn: 'গেমিং ডেস্কটপ' }
-    ]
-  },
-  {
-    id: 'laptop',
-    name: 'Laptop',
-    nameBn: 'ল্যাপটপ',
-    icon: 'Laptop',
-    image: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=600&auto=format&fit=crop',
-    itemCount: 156,
-    popular: true,
-    subCategories: [
-      { id: 'all-laptops', name: 'All Laptops & Notebooks', nameBn: 'সকল ল্যাপটপ' },
-      { id: 'gaming-laptop', name: 'Gaming Laptop (ROG, Legion, Predator)', nameBn: 'গেমিং ল্যাপটপ' },
-      { id: 'premium-ultrabook', name: 'Premium Ultrabook & OLED Laptops', nameBn: 'আল্ট্রাবুক' },
-      { id: 'macbook', name: 'Apple MacBook (M3 / M2 Air & Pro)', nameBn: 'অ্যাপল ম্যাকবুক' },
-      { id: 'business-laptop', name: 'Business & Office Laptops', nameBn: 'বিজনেস ল্যাপটপ' },
-      { id: 'budget-laptop', name: 'Budget Student Laptops', nameBn: 'বাজেট ল্যাপটপ' }
-    ]
-  },
-  {
-    id: 'component',
-    name: 'Component',
-    nameBn: 'কম্পোনেন্ট',
-    icon: 'Cpu',
-    image: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?q=80&w=600&auto=format&fit=crop',
-    itemCount: 280,
-    popular: true,
-    subCategories: [
-      { id: 'processor', name: 'Processor', nameBn: 'প্রসেসর', hasChildren: true },
-      { id: 'cpu-cooler', name: 'CPU Cooler', nameBn: 'সিপিইউ কুলার', hasChildren: true },
-      { id: 'motherboard', name: 'Motherboard', nameBn: 'মাদারবোর্ড', hasChildren: true },
-      { id: 'graphics-card', name: 'Graphics Card', nameBn: 'গ্রাফিক্স কার্ড', hasChildren: true },
-      { id: 'ram-desktop', name: 'RAM (Desktop)', nameBn: 'র‌্যাম (ডেস্কটপ)', hasChildren: true },
-      { id: 'ram-laptop', name: 'RAM (Laptop)', nameBn: 'র‌্যাম (ল্যাপটপ)', hasChildren: true },
-      { id: 'power-supply', name: 'Power Supply', nameBn: 'পাওয়ার সাপ্লাই', hasChildren: true },
-      { id: 'hard-disk-drive', name: 'Hard Disk Drive', nameBn: 'হার্ড ডিস্ক ড্রাইভ', hasChildren: true },
-      { id: 'portable-hdd', name: 'Portable Hard Disk Drive', nameBn: 'পোর্টেবল হার্ড ডিস্ক', hasChildren: true },
-      { id: 'ssd', name: 'SSD', nameBn: 'এসএসডি', hasChildren: true },
-      { id: 'portable-ssd', name: 'Portable SSD', nameBn: 'পোর্টেবল এসএসডি', hasChildren: true },
-      { id: 'casing', name: 'Casing', nameBn: 'কেসিং', hasChildren: true },
-      { id: 'casing-cooler', name: 'Casing Cooler', nameBn: 'কেসিং কুলার', hasChildren: true },
-      { id: 'optical-disk-drive', name: 'Optical Disk Drive', nameBn: 'অপটিক্যাল ডিস্ক ড্রাইভ' },
-      { id: 'vertical-gpu-holder', name: 'Vertical GPU Holder', nameBn: 'ভার্টিক্যাল জিপিইউ হোল্ডার' },
-      { id: 'liquid-cooling', name: 'Water / Liquid Cooling', nameBn: 'লিকুইড কুলিং' },
-      { id: 'component', name: 'Show All Component', nameBn: 'সকল কম্পোনেন্ট দেখুন', isShowAll: true }
-    ]
-  },
-  {
-    id: 'monitor',
-    name: 'Monitor',
-    nameBn: 'মনিটর',
-    icon: 'Tv',
-    image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?q=80&w=600&auto=format&fit=crop',
-    itemCount: 110,
-    popular: true,
-    subCategories: [
-      { id: 'lg-monitors', name: 'LG', nameBn: 'LG' },
-      { id: 'samsung-monitors', name: 'Samsung', nameBn: 'স্যামসাং' },
-      { id: 'asus-monitors', name: 'Asus', nameBn: 'আসুস' },
-      { id: 'gaming-monitor', name: 'Gaming Monitor (144Hz–360Hz Fast IPS)', nameBn: 'গেমিং মনিটর' },
-      { id: '4k-monitor', name: '4K UHD & 2K QHD Display', nameBn: '৪কে মনিটর' },
-      { id: 'curved-monitor', name: 'Curved Ultra-Wide Displays', nameBn: 'কার্ভড মনিটর' },
-      { id: 'oled-monitor', name: 'OLED & Mini-LED Displays', nameBn: 'ওএলইডি মনিটর' },
-      { id: 'touch-monitor', name: 'Touch & Portable Monitors', nameBn: 'টাচ ও পোর্টেবল' }
-    ]
-  },
-  {
-    id: 'power',
-    name: 'Power',
-    nameBn: 'পাওয়ার',
-    icon: 'Zap',
-    image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop',
-    itemCount: 45,
-    subCategories: [
-      { id: 'online-ups', name: 'Online UPS (APC, Santak, MaxGreen)', nameBn: 'অনলাইন ইউপিএস' },
-      { id: 'offline-ups', name: 'Offline UPS (650VA - 2000VA)', nameBn: 'অফলাইন ইউপিএস' },
-      { id: 'ips-inverter', name: 'IPS & Solar Inverter Systems', nameBn: 'আইপিএস ও ইনভার্টার' },
-      { id: 'voltage-stabilizer', name: 'Voltage Stabilizer & Surge Protector', nameBn: 'ভোল্টেজ স্ট্যাবিলাইজার' },
-      { id: 'power-bank', name: 'High-Capacity Power Banks (65W/100W)', nameBn: 'পাওয়ার ব্যাংক' }
-    ]
-  },
-  {
-    id: 'phone',
-    name: 'Phone',
-    nameBn: 'ফোন',
-    icon: 'Smartphone',
-    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=600&auto=format&fit=crop',
-    itemCount: 78,
-    popular: true,
-    subCategories: [
-      { id: 'apple-iphone', name: 'Apple iPhone (iPhone 16 / 15 Pro Max)', nameBn: 'আইফোন' },
-      { id: 'samsung-phone', name: 'Samsung Galaxy (S24 Ultra & Z Fold)', nameBn: 'স্যামসাং ফোন' },
-      { id: 'xiaomi-phone', name: 'Xiaomi / Redmi / POCO', nameBn: 'শাওমি ফোন' },
-      { id: 'google-pixel', name: 'Google Pixel 9 / 8 Pro', nameBn: 'গুগল পিক্সেল' },
-      { id: 'phone-accessories', name: 'Fast Chargers, Cables & Cases', nameBn: 'ফোন এক্সেসরিজ' }
-    ]
-  },
-  {
-    id: 'tablet',
-    name: 'Tablet',
-    nameBn: 'ট্যাবলেট',
-    icon: 'Tablet',
-    image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?q=80&w=600&auto=format&fit=crop',
-    itemCount: 42,
-    subCategories: [
-      { id: 'apple-ipad', name: 'Apple iPad (Pro M4, Air M2, Mini)', nameBn: 'অ্যাপল আইপ্যাড' },
-      { id: 'samsung-tab', name: 'Samsung Galaxy Tab (S9 Ultra & A9)', nameBn: 'স্যামসাং ট্যাব' },
-      { id: 'surface', name: 'Microsoft Surface Pro', nameBn: 'মাইক্রোসফট সারফেস' },
-      { id: 'graphics-tablet', name: 'Graphics Drawing Tablets (Wacom / Huion)', nameBn: 'ড্রয়িং ট্যাবলেট' }
-    ]
-  },
-  {
-    id: 'office-equipment',
-    name: 'Office Equipment',
-    nameBn: 'অফিস ইকুইপমেন্ট',
-    icon: 'Printer',
-    image: 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?q=80&w=600&auto=format&fit=crop',
-    itemCount: 68,
-    subCategories: [
-      { id: 'printers', name: 'Laser & All-in-One InkTank Printers (Canon, HP, Epson)', nameBn: 'প্রিন্টার' },
-      { id: 'projectors', name: 'Multimedia & 4K Projectors', nameBn: 'প্রজেক্টর' },
-      { id: 'scanners', name: 'Document & Flatbed Scanners', nameBn: 'স্ক্যানার' },
-      { id: 'photocopiers', name: 'Digital Photocopier Machines', nameBn: 'ফটোকপিয়ার' },
-      { id: 'barcode-pos', name: 'Barcode Scanners & POS Cash Drawers', nameBn: 'পিওএস ও বারকোড' },
-      { id: 'shredders', name: 'Paper Shredders & Lamination', nameBn: 'কাগজ কাটার মেশিন' }
-    ]
-  },
-  {
     id: 'camera',
     name: 'Camera',
     nameBn: 'ক্যামেরা',
     icon: 'Camera',
     image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=600&auto=format&fit=crop',
-    itemCount: 54,
+    itemCount: 85,
     popular: true,
     subCategories: [
+      {
+        id: 'ezviz-camera',
+        name: 'EZVIZ Smart Cameras',
+        nameBn: 'ইজভিজ ক্যামেরা',
+        popular: true,
+        hasChildren: true,
+        children: [
+          { id: 'ezviz-camera', name: 'All EZVIZ Wi-Fi Cameras', nameBn: 'সকল ইজভিজ ক্যামেরা', brand: 'EZVIZ' },
+          { id: 'ezviz-camera', name: 'Indoor Pan & Tilt Cameras', nameBn: 'ইনডোর ক্যামেরা', brand: 'EZVIZ' },
+          { id: 'ezviz-camera', name: 'Outdoor Color Night Vision', nameBn: 'আউটডোর ক্যামেরা', brand: 'EZVIZ' },
+          { id: 'ezviz-camera', name: '4G Battery & Solar Cameras', nameBn: 'সোলার ও ব্যাটারি ক্যামেরা', brand: 'EZVIZ' },
+          { id: 'ezviz-camera', name: 'EZVIZ Video Doorbells', nameBn: 'স্মার্ট ডোরবেল', brand: 'EZVIZ' },
+        ]
+      },
+      {
+        id: 'cc-camera',
+        name: 'CC Camera & Surveillance',
+        nameBn: 'সিসি ক্যামেরা',
+        hasChildren: true,
+        children: [
+          { id: 'cc-camera', name: 'Hikvision CC Cameras', nameBn: 'হিকভিশন সিসি ক্যামেরা', brand: 'Hikvision' },
+          { id: 'cc-camera', name: 'Dahua CC Cameras', nameBn: 'দাহুয়া সিসি ক্যামেরা', brand: 'Dahua' },
+          { id: 'cc-camera', name: 'NVR & DVR Systems', nameBn: 'এনভিআর ও ডিভিআর' },
+          { id: 'cc-camera', name: 'All CC Cameras', nameBn: 'সকল সিসি ক্যামেরা' }
+        ]
+      },
       {
         id: 'action-camera',
         name: 'Action Camera',
         nameBn: 'অ্যাকশন ক্যামেরা',
         hasChildren: true,
         children: [
-          { id: 'action-camera', name: 'GoPro Action Camera', nameBn: 'গোপ্রো অ্যাকশন ক্যামেরা', brand: 'GoPro' },
-          { id: 'action-camera', name: 'DJI Action Series', nameBn: 'ডিজেআই অ্যাকশন ক্যামেরা', brand: 'DJI' },
-          { id: 'action-camera', name: 'Insta360 360° Cam', nameBn: 'ইনস্টা৩৬০ ক্যামেরা', brand: 'Insta360' },
-          { id: 'action-camera', name: 'SJCAM Action Camera', nameBn: 'এসজেক্যাম ক্যামেরা', brand: 'SJCAM' },
-          { id: 'action-camera', name: 'All Action Cameras', nameBn: 'সকল অ্যাকশন ক্যামেরা' }
+          { id: 'action-camera', name: 'GoPro Action Cameras', nameBn: 'গোপ্রো ক্যামেরা', brand: 'GoPro' },
+          { id: 'action-camera', name: 'DJI Action Cameras', nameBn: 'ডিজেআই ক্যামেরা', brand: 'DJI' },
+          { id: 'action-camera', name: 'Insta360 360° Cameras', nameBn: 'ইনস্টা৩৬০ ক্যামেরা', brand: 'Insta360' },
+          { id: 'action-camera', name: 'SJCAM Action Cameras', nameBn: 'এসজেক্যাম ক্যামেরা', brand: 'SJCAM' }
         ]
       },
       {
         id: 'dslr',
-        name: 'DSLR',
-        nameBn: 'ডিএসএলআর',
+        name: 'DSLR & Mirrorless',
+        nameBn: 'ডিএসএলআর ও মিররলেস',
         hasChildren: true,
         children: [
-          { id: 'dslr', name: 'Canon DSLR Cameras', nameBn: 'ক্যানন ডিএসএলআর', brand: 'Canon' },
-          { id: 'dslr', name: 'Nikon DSLR Cameras', nameBn: 'নিকন ডিএসএলআর', brand: 'Nikon' },
-          { id: 'dslr', name: 'All DSLR Cameras', nameBn: 'সকল ডিএসএলআর' }
+          { id: 'mirrorless-camera', name: 'Sony Alpha Mirrorless', nameBn: 'সনি মিররলেস', brand: 'Sony' },
+          { id: 'dslr', name: 'Canon EOS Cameras', nameBn: 'ক্যানন ক্যামেরা', brand: 'Canon' },
+          { id: 'mirrorless-camera', name: 'Fujifilm X-Series', nameBn: 'ফুজিফিল্ম', brand: 'Fujifilm' },
+          { id: 'mirrorless-camera', name: 'Nikon Z-Series', nameBn: 'নিকন জেড মিররলেস', brand: 'Nikon' }
         ]
       },
-      {
-        id: 'mirrorless-camera',
-        name: 'Mirrorless Camera',
-        nameBn: 'মিররলেস ক্যামেরা',
-        hasChildren: true,
-        children: [
-          { id: 'mirrorless-camera', name: 'Sony Alpha Mirrorless', nameBn: 'সনি আলফা মিররলেস', brand: 'Sony' },
-          { id: 'mirrorless-camera', name: 'Canon EOS R Series', nameBn: 'ক্যানন ইওএস আর', brand: 'Canon' },
-          { id: 'mirrorless-camera', name: 'Fujifilm X-Series', nameBn: 'ফুজিফিল্ম মিররলেস', brand: 'Fujifilm' },
-          { id: 'mirrorless-camera', name: 'Nikon Z-Series', nameBn: 'নিকন জেড মিররলেস', brand: 'Nikon' },
-          { id: 'mirrorless-camera', name: 'All Mirrorless Cameras', nameBn: 'সকল মিররলেস' }
-        ]
-      },
-      {
-        id: 'digital-camera',
-        name: 'Digital Camera',
-        nameBn: 'ডিজিটাল ক্যামেরা',
-        hasChildren: true,
-        children: [
-          { id: 'digital-camera', name: 'Canon PowerShot Series', nameBn: 'ক্যানন ডিজিটাল', brand: 'Canon' },
-          { id: 'digital-camera', name: 'Sony Cyber-shot Series', nameBn: 'সনি ডিজিটাল', brand: 'Sony' },
-          { id: 'digital-camera', name: 'All Digital Cameras', nameBn: 'সকল ডিজিটাল ক্যামেরা' }
-        ]
-      },
-      {
-        id: 'video-camera',
-        name: 'Video Camera',
-        nameBn: 'ভিডিও ক্যামেরা',
-        hasChildren: true,
-        children: [
-          { id: 'video-camera', name: 'Sony Professional Camcorder', nameBn: 'সনি ক্যামকর্ডার', brand: 'Sony' },
-          { id: 'video-camera', name: 'Canon Cinema EOS', nameBn: 'ক্যানন সিনেমা ক্যামেরা', brand: 'Canon' },
-          { id: 'video-camera', name: 'Panasonic 4K Video Cam', nameBn: 'প্যানাসনিক ভিডিও' },
-          { id: 'video-camera', name: 'All Video Cameras', nameBn: 'সকল ভিডিও ক্যামেরা' }
-        ]
-      },
-      { id: 'handycam', name: 'Handycam', nameBn: 'হ্যান্ডিক্যাম' },
-      {
-        id: 'dash-cam',
-        name: 'Dash Cam',
-        nameBn: 'ড্যাশ ক্যাম',
-        hasChildren: true,
-        children: [
-          { id: 'dash-cam', name: '70mai Smart Dash Cam', nameBn: '৭০মাই ড্যাশ ক্যাম' },
-          { id: 'dash-cam', name: 'Hikvision Dash Cam', nameBn: 'হিকভিশন ড্যাশ ক্যাম', brand: 'Hikvision' },
-          { id: 'dash-cam', name: 'DDPAI Car Dash Cam', nameBn: 'ডিডিপিএআই ড্যাশ ক্যাম' },
-          { id: 'dash-cam', name: 'All Dash Cams', nameBn: 'সকল ড্যাশ ক্যাম' }
-        ]
-      },
-      { id: 'instant-camera', name: 'Instant Camera', nameBn: 'ইনস্ট্যান্ট ক্যামেরা' },
-      { id: 'body-camera', name: 'Body Camera', nameBn: 'বডি ক্যামেরা' },
-      {
-        id: 'camera-lenses',
-        name: 'Camera Lenses',
-        nameBn: 'ক্যামেরা লেন্স',
-        hasChildren: true,
-        children: [
-          { id: 'camera-lenses', name: 'Canon RF & EF Lenses', nameBn: 'ক্যানন লেন্স', brand: 'Canon' },
-          { id: 'camera-lenses', name: 'Sony E-Mount Lenses', nameBn: 'সনি ই-মাউন্ট লেন্স', brand: 'Sony' },
-          { id: 'camera-lenses', name: 'Nikon Z & F Lenses', nameBn: 'নিকন লেন্স', brand: 'Nikon' },
-          { id: 'camera-lenses', name: 'Sigma Art & Contemporary', nameBn: 'সিগমা লেন্স', brand: 'Sigma' },
-          { id: 'camera-lenses', name: 'Tamron Zoom Lenses', nameBn: 'ট্যামরন লেন্স', brand: 'Tamron' },
-          { id: 'camera-lenses', name: 'All Camera Lenses', nameBn: 'সকল ক্যামেরা লেন্স' }
-        ]
-      },
-      {
-        id: 'camera-tripod',
-        name: 'Camera Tripod',
-        nameBn: 'ক্যামেরা ট্রাইপড',
-        hasChildren: true,
-        children: [
-          { id: 'camera-tripod', name: 'Benro Professional Tripods', nameBn: 'বেনরো ট্রাইপড', brand: 'Benro' },
-          { id: 'camera-tripod', name: 'Manfrotto Premium Tripods', nameBn: 'ম্যানফ্রোটো ট্রাইপড', brand: 'Manfrotto' },
-          { id: 'camera-tripod', name: 'Digipod Light Tripods', nameBn: 'ডিজিপড ট্রাইপড' },
-          { id: 'camera-tripod', name: 'Yunteng Mobile & DSLR Tripods', nameBn: 'ইউনটেং ট্রাইপড' },
-          { id: 'camera-tripod', name: 'All Camera Tripods', nameBn: 'সকল ট্রাইপড' }
-        ]
-      },
-      {
-        id: 'camera-accessories',
-        name: 'Camera Accessories',
-        nameBn: 'ক্যামেরা এক্সেসরিজ',
-        hasChildren: true,
-        children: [
-          { id: 'camera-accessories', name: 'Camera Backpack & Bags', nameBn: 'ক্যামেরা ব্যাগ' },
-          { id: 'camera-accessories', name: 'Battery, Charger & Grip', nameBn: 'ব্যাটারি ও চার্জার' },
-          { id: 'camera-accessories', name: 'SD & CFexpress Memory Cards', nameBn: 'মেমোরি কার্ড' },
-          { id: 'camera-accessories', name: 'Speedlite Flash & Video Lights', nameBn: 'ফ্ল্যাশ ও লাইট' },
-          { id: 'camera-accessories', name: 'UV Filters & Lens Hoods', nameBn: 'ফিল্টার ও হুড' },
-          { id: 'camera-accessories', name: 'All Camera Accessories', nameBn: 'সকল এক্সেসরিজ' }
-        ]
-      },
-      {
-        id: 'gimbal',
-        name: 'Gimbal',
-        nameBn: 'গিম্বল',
-        hasChildren: true,
-        children: [
-          { id: 'gimbal', name: 'DJI RS & Osmo Mobile Gimbal', nameBn: 'ডিজেআই গিম্বল', brand: 'DJI' },
-          { id: 'gimbal', name: 'Zhiyun Crane & Smooth Gimbal', nameBn: 'ঝিয়ুন গিম্বল', brand: 'Zhiyun' },
-          { id: 'gimbal', name: 'All Gimbals & Stabilizers', nameBn: 'সকল গিম্বল' }
-        ]
-      },
-      { id: 'camera', name: 'Show All Camera', nameBn: 'সকল ক্যামেরা দেখুন', isShowAll: true }
-    ]
-  },
-  {
-    id: 'security',
-    name: 'Security',
-    nameBn: 'সিকিউরিটি',
-    icon: 'ShieldCheck',
-    image: 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?q=80&w=600&auto=format&fit=crop',
-    itemCount: 62,
-    popular: true,
-    subCategories: [
-      {
-        id: 'ezviz-camera',
-        name: 'EZVIZ Smart Cameras (ইজভিজ ক্যামেরা)',
-        nameBn: 'ইজভিজ ক্যামেরা',
-        popular: true,
-        hasChildren: true,
-        children: [
-          { id: 'ezviz-camera', name: 'All EZVIZ Cameras (সকল ইজভিজ)', nameBn: 'সকল ইজভিজ ক্যামেরা', brand: 'EZVIZ' },
-          { id: 'ezviz-camera', name: 'EZVIZ Indoor Wi-Fi Cameras', nameBn: 'ইনডোর ওয়াইফাই ক্যামেরা', brand: 'EZVIZ' },
-          { id: 'ezviz-camera', name: 'EZVIZ Outdoor Pan & Tilt (PTZ)', nameBn: 'আউটডোর পিটি ক্যামেরা', brand: 'EZVIZ' },
-          { id: 'ezviz-camera', name: 'EZVIZ 4G SIM & Solar Cameras', nameBn: '৪জি সিম ও সোলার ক্যামেরা', brand: 'EZVIZ' },
-          { id: 'ezviz-camera', name: 'EZVIZ Video Doorbells', nameBn: 'স্মার্ট ডোরবেল', brand: 'EZVIZ' },
-          { id: 'ezviz-camera', name: 'EZVIZ PoE Wired Cameras', nameBn: 'পিওই ওয়্যার্ড ক্যামেরা', brand: 'EZVIZ' }
-        ]
-      },
-      {
-        id: 'cc-camera',
-        name: 'CC Camera',
-        nameBn: 'সিসি ক্যামেরা',
-        hasChildren: true,
-        children: [
-          { id: 'ezviz-camera', name: 'EZVIZ Wi-Fi & PT Cameras', nameBn: 'ইজভিজ ক্যামেরা', brand: 'EZVIZ' },
-          { id: 'cc-camera', name: 'Hikvision CC Cameras', nameBn: 'হিকভিশন সিসি ক্যামেরা', brand: 'Hikvision' },
-          { id: 'cc-camera', name: 'Dahua CC Cameras', nameBn: 'দাহুয়া সিসি ক্যামেরা', brand: 'Dahua' },
-          { id: 'cc-camera', name: 'All CC Cameras', nameBn: 'সকল সিসি ক্যামেরা' }
-        ]
-      },
-      { id: 'portable-wifi-camera', name: 'Portable WiFi Camera', nameBn: 'পোর্টেবল ওয়াইফাই ক্যামেরা', hasChildren: true },
-      { id: 'ip-camera', name: 'IP Camera', nameBn: 'আইপি ক্যামেরা', hasChildren: true },
-      
-      { id: 'ptz-camera', name: 'PTZ Camera', nameBn: 'পিটিজেড ক্যামেরা', hasChildren: true },
-      { id: 'cc-camera-package', name: 'CC Camera Package', nameBn: 'সিসি ক্যামেরা প্যাকেজ', hasChildren: true },
-      { id: 'ip-camera-package', name: 'IP Camera Package', nameBn: 'আইপি ক্যামেরা প্যাকেজ', hasChildren: true },
-      { id: 'dvr', name: 'DVR', nameBn: 'ডিভিআর', hasChildren: true },
-      { id: 'nvr', name: 'NVR', nameBn: 'এনভিআর', hasChildren: true },
-      { id: 'xvr', name: 'XVR', nameBn: 'এক্সভিআর', hasChildren: true },
-      { id: 'cc-camera-accessories', name: 'CC Camera Accessories', nameBn: 'সিসি ক্যামেরা এক্সেসরিজ' },
-      { id: 'door-lock', name: 'Door Lock', nameBn: 'ডোর লক', hasChildren: true },
-      { id: 'smart-door-bell', name: 'Smart Door Bell', nameBn: 'স্মার্ট ডোর বেল' },
-      { id: 'access-control', name: 'Access Control', nameBn: 'অ্যাক্সেস কন্ট্রোল', hasChildren: true },
-      { id: 'entrance-control', name: 'Entrance Control', nameBn: 'এন্ট্রান্স কন্ট্রোল' },
-      { id: 'digital-locker-vault', name: 'Digital Locker & Vault', nameBn: 'ডিজিটাল লকার ও ভল্ট' },
-      { id: 'kvm-switch', name: 'KVM Switch', nameBn: 'কেভিএম সুইচ' },
-      { id: 'security', name: 'Show All Security', nameBn: 'সকল সিকিউরিটি দেখুন', isShowAll: true }
+      { id: 'dash-cam', name: 'Dash Cam & Car DVR', nameBn: 'ড্যাশ ক্যাম' },
+      { id: 'camera-lenses', name: 'Camera Lenses (Sony, Canon, Sigma)', nameBn: 'ক্যামেরা লেন্স' },
+      { id: 'camera-tripod', name: 'Tripods & Monopods', nameBn: 'ট্রাইপড' },
+      { id: 'gimbal', name: 'DJI & Zhiyun Gimbals', nameBn: 'গিম্বল' },
+      { id: 'camera-accessories', name: 'Memory Cards & Camera Bags', nameBn: 'এক্সেসরিজ' }
     ]
   },
   {
@@ -348,92 +78,25 @@ export const CATEGORIES: Category[] = [
     subCategories: [
       {
         id: 'wifi-routers',
-        name: 'Router',
+        name: 'Wi-Fi Routers',
         nameBn: 'রাউটার',
         hasChildren: true,
         children: [
-          { id: 'wifi-routers', name: 'TP-Link Router', nameBn: 'টিপি-লিংক রাউটার', brand: 'TP-Link' },
-          { id: 'wifi-routers', name: 'Tenda Router', nameBn: 'টেন্ডা রাউটার', brand: 'Tenda' },
-          { id: 'wifi-routers', name: 'ASUS Router', nameBn: 'আসুস রাউটার', brand: 'Asus' },
-          { id: 'wifi-routers', name: 'D-Link Router', nameBn: 'ডি-লিংক রাউটার', brand: 'D-Link' },
-          { id: 'wifi-routers', name: 'MikroTik Router', nameBn: 'মিকরোটিক রাউটার', brand: 'MikroTik' },
-          { id: 'wifi-routers', name: 'Xiaomi Router', nameBn: 'শাওমি রাউটার', brand: 'Xiaomi' },
-          { id: 'wifi-routers', name: 'Mercusys Router', nameBn: 'মারকিউসিস রাউটার', brand: 'Mercusys' },
-          { id: 'wifi-routers', name: 'Netgear Router', nameBn: 'নেটগিয়ার রাউটার', brand: 'Netgear' },
-          { id: 'wifi-routers', name: 'Huawei Router', nameBn: 'হুয়াওয়ে রাউটার', brand: 'Huawei' },
-          { id: 'wifi-routers', name: 'All Routers', nameBn: 'সকল রাউটার' }
+          { id: 'wifi-routers', name: 'TP-Link High Speed Routers', nameBn: 'টিপি-লিংক রাউটার', brand: 'TP-Link' },
+          { id: 'wifi-routers', name: 'Tenda Dual Band Routers', nameBn: 'টেন্ডা রাউটার', brand: 'Tenda' },
+          { id: 'wifi-routers', name: 'ASUS Gaming & Mesh Routers', nameBn: 'আসুস রাউটার', brand: 'Asus' },
+          { id: 'wifi-routers', name: 'MikroTik Core Routers', nameBn: 'মিকরোটিক রাউটার', brand: 'MikroTik' },
+          { id: 'wifi-routers', name: 'D-Link High Gain Routers', nameBn: 'ডি-লিংক রাউটার', brand: 'D-Link' },
+          { id: 'wifi-routers', name: 'Netgear Nighthawk Routers', nameBn: 'নেটগিয়ার রাউটার', brand: 'Netgear' }
         ]
       },
-      { id: '4g-lte-router', name: '4G LTE Router', nameBn: '৪জি এলটিই রাউটার' },
-      { id: 'mesh-wifi', name: 'Mesh Whole-Home Wi-Fi', nameBn: 'মেশ ওয়াইফাই' },
-      { id: 'mikrotik', name: 'MikroTik RouterBOARD', nameBn: 'মিকরোটিক রাউটার' },
-      {
-        id: 'network-switch',
-        name: 'Network Switch',
-        nameBn: 'নেটওয়ার্ক সুইচ',
-        hasChildren: true,
-        children: [
-          { id: 'network-switch', name: 'PoE Switch', nameBn: 'পিওই সুইচ' },
-          { id: 'network-switch', name: 'Gigabit Switch', nameBn: 'গিগাবিট সুইচ' },
-          { id: 'network-switch', name: 'Managed Switch', nameBn: 'ম্যানেজড সুইচ' },
-          { id: 'network-switch', name: 'All Switches', nameBn: 'সকল সুইচ' }
-        ]
-      },
-      { id: 'access-points', name: 'Access Point', nameBn: 'অ্যাক্সেস পয়েন্ট' },
-      {
-        id: 'onu-device',
-        name: 'Optical Fiber Device (ONU)',
-        nameBn: 'ওএনইউ / ফাইবার ডিভাইস',
-        hasChildren: true,
-        children: [
-          { id: 'gpon-onu', name: 'ZTE GPON ONU', nameBn: 'জেডটিই ওএনইউ', brand: 'ZTE' },
-          { id: 'gpon-onu', name: 'Huawei GPON ONU', nameBn: 'হুয়াওয়ে ওএনইউ', brand: 'Huawei' },
-          { id: 'gpon-onu', name: 'FiberHome GPON ONU', nameBn: 'ফাইবারহোম ওএনইউ', brand: 'FiberHome' },
-          { id: 'gpon-onu', name: 'TP-Link GPON ONU', nameBn: 'টিপি-লিংক ওএনইউ', brand: 'TP-Link' },
-          { id: 'epon-onu', name: 'VSOL EPON/GPON ONU', nameBn: 'ভিসল ওএনইউ', brand: 'VSOL' },
-          { id: 'onu-device', name: 'All ONU Devices', nameBn: 'সকল ওএনইউ' }
-        ]
-      },
-      { id: 'cables-patch', name: 'UTP Cables & Patch Cord', nameBn: 'নেটওয়ার্ক কেবল' },
-      { id: 'server-rack', name: 'Server Rack', nameBn: 'সার্ভার র‍্যাক' },
-      { id: 'networking', name: 'Show All Networking Products', nameBn: 'সকল নেটওয়ার্কিং পণ্য', isShowAll: true }
-    ]
-  },
-  {
-    id: 'onu-device',
-    name: 'ONU / ONT Device',
-    nameBn: 'ওএনইউ / ফাইবার ডিভাইস',
-    icon: 'Wifi',
-    image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=600&auto=format&fit=crop',
-    itemCount: 28,
-    subCategories: [
-      {
-        id: 'gpon-onu',
-        name: 'GPON ONU / ONT',
-        nameBn: 'জিপন ওএনইউ',
-        hasChildren: true,
-        children: [
-          { id: 'gpon-onu', name: 'ZTE GPON ONU', nameBn: 'জেডটিই জিপন', brand: 'ZTE' },
-          { id: 'gpon-onu', name: 'Huawei GPON ONU', nameBn: 'হুয়াওয়ে জিপন', brand: 'Huawei' },
-          { id: 'gpon-onu', name: 'FiberHome GPON', nameBn: 'ফাইবারহোম জিপন', brand: 'FiberHome' },
-          { id: 'gpon-onu', name: 'TP-Link GPON', nameBn: 'টিপি-লিংক জিপন', brand: 'TP-Link' },
-          { id: 'gpon-onu', name: 'All GPON ONU', nameBn: 'সকল জিপন ওএনইউ' }
-        ]
-      },
-      {
-        id: 'epon-onu',
-        name: 'EPON ONU Devices',
-        nameBn: 'ইপন ওএনইউ',
-        hasChildren: true,
-        children: [
-          { id: 'epon-onu', name: 'VSOL EPON ONU', nameBn: 'ভিসল ইপন', brand: 'VSOL' },
-          { id: 'epon-onu', name: 'FiberHome EPON', nameBn: 'ফাইবারহোম ইপন', brand: 'FiberHome' },
-          { id: 'epon-onu', name: 'All EPON ONU', nameBn: 'সকল ইপন ওএনইউ' }
-        ]
-      },
-      { id: 'xgs-pon-onu', name: 'XGS-PON ONU (10G Fiber)', nameBn: '১০জি এক্সজিএস-পন ওএনইউ' },
-      { id: 'wifi-onu', name: 'ONU with Built-in Wi-Fi', nameBn: 'ওয়াইফাই সহ ওএনইউ' },
-      { id: 'onu-device', name: 'Show All ONU / ONT Devices', nameBn: 'সকল ওএনইউ দেখুন', isShowAll: true }
+      { id: '4g-lte-router', name: '4G LTE SIM Routers', nameBn: '৪জি এলটিই রাউটার' },
+      { id: 'mesh-wifi', name: 'Whole Home Mesh Wi-Fi', nameBn: 'মেশ ওয়াইফাই' },
+      { id: 'network-switch', name: 'Gigabit & PoE Network Switches', nameBn: 'নেটওয়ার্ক সুইচ' },
+      { id: 'onu-device', name: 'GPON / EPON Fiber ONU', nameBn: 'ওএনইউ / ফাইবার ডিভাইস' },
+      { id: 'access-points', name: 'Access Points & Range Extenders', nameBn: 'অ্যাক্সেস পয়েন্ট' },
+      { id: 'cables-patch', name: 'UTP Cables & Patch Cords', nameBn: 'নেটওয়ার্ক কেবল' },
+      { id: 'server-rack', name: 'Network Server Racks & Cabinets', nameBn: 'সার্ভার র‍্যাক' }
     ]
   },
   {
@@ -443,27 +106,46 @@ export const CATEGORIES: Category[] = [
     icon: 'Terminal',
     image: 'https://images.unsplash.com/photo-1618401471353-b98aedd04e11?q=80&w=600&auto=format&fit=crop',
     itemCount: 35,
+    popular: true,
     subCategories: [
-      { id: 'windows-os', name: 'Microsoft Windows 11 Pro Genuine License', nameBn: 'উইন্ডোজ ১১ প্রো' },
-      { id: 'office-apps', name: 'Microsoft Office 365 Home & Business', nameBn: 'অফিস ৩৬৫' },
-      { id: 'antivirus', name: 'Antivirus & Internet Security (Kaspersky, ESET, Bitdefender)', nameBn: 'অ্যান্টিভাইরাস' },
+      { id: 'windows-os', name: 'Windows 11 Pro Genuine License', nameBn: 'উইন্ডোজ ১১ প্রো' },
+      { id: 'office-apps', name: 'Microsoft Office 365 Genuine', nameBn: 'অফিস ৩৬৫' },
+      { id: 'antivirus', name: 'Antivirus & Internet Security (Kaspersky, ESET)', nameBn: 'অ্যান্টিভাইরাস' },
       { id: 'creative-software', name: 'Adobe Creative Cloud Genuine Subscription', nameBn: 'অ্যাডোবি সফটওয়্যার' },
       { id: 'server-os', name: 'Windows Server & SQL Database Licenses', nameBn: 'সার্ভার ওএস' }
     ]
   },
   {
-    id: 'server-storage',
-    name: 'Server & Storage',
-    nameBn: 'সার্ভার ও স্টোরেজ',
+    id: 'server',
+    name: 'Server',
+    nameBn: 'সার্ভার',
     icon: 'Server',
     image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=600&auto=format&fit=crop',
     itemCount: 48,
+    popular: true,
     subCategories: [
-      { id: 'rack-servers', name: 'Rack & Tower Enterprise Servers (Dell PowerEdge, HPE)', nameBn: 'সার্ভার' },
+      { id: 'rack-servers', name: 'Enterprise Rack Servers (Dell PowerEdge, HPE)', nameBn: 'র‍্যাক সার্ভার' },
+      { id: 'tower-servers', name: 'Tower Business Servers', nameBn: 'টাওয়ার সার্ভার' },
+      { id: 'server-ram', name: 'ECC Registered Enterprise Server RAM', nameBn: 'সার্ভার র‍্যাম' },
+      { id: 'server-motherboards', name: 'Server & Workstation Motherboards', nameBn: 'সার্ভার মাদারবোর্ড' },
+      { id: 'server-accessories', name: 'KVM Switches, Rails & Server Power Supplies', nameBn: 'সার্ভার এক্সেসরিজ' }
+    ]
+  },
+  {
+    id: 'storage',
+    name: 'Storage',
+    nameBn: 'স্টোরেজ',
+    icon: 'Database',
+    image: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?q=80&w=600&auto=format&fit=crop',
+    itemCount: 88,
+    popular: true,
+    subCategories: [
       { id: 'nas-storage', name: 'Network Attached Storage (Synology & QNAP NAS)', nameBn: 'ন্যাস স্টোরেজ' },
       { id: 'server-hdd', name: 'Enterprise SAS & IronWolf Pro Hard Drives', nameBn: 'এন্টারপ্রাইজ হার্ডডিস্ক' },
-      { id: 'server-ram', name: 'ECC Registered Server RAM Modules', nameBn: 'সার্ভার র‍্যাম' },
-      { id: 'server-accessories', name: 'KVM Switches, Rails & Server Power Supplies', nameBn: 'সার্ভার এক্সেসরিজ' }
+      { id: 'ssd-internal', name: 'High Speed M.2 NVMe & PCIe Gen4 SSDs', nameBn: 'এসএসডি' },
+      { id: 'portable-ssd', name: 'Ultra Fast Portable SSDs (Samsung T7, SanDisk Extreme)', nameBn: 'পোর্টেবল এসএসডি' },
+      { id: 'portable-hdd', name: 'External Portable Hard Drives', nameBn: 'পোর্টেবল হার্ডডিস্ক' },
+      { id: 'memory-cards', name: 'High Endurance MicroSD & CFexpress Cards', nameBn: 'মেমোরি কার্ড' }
     ]
   },
   {
@@ -485,7 +167,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: 'gadget',
-    name: 'Gadget',
+    name: 'Gadgets',
     nameBn: 'গ্যাজেট',
     icon: 'Watch',
     image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=600&auto=format&fit=crop',
@@ -496,7 +178,8 @@ export const CATEGORIES: Category[] = [
       { id: 'tws-earbuds', name: 'TWS Noise Cancelling Earbuds (AirPods, Galaxy Buds)', nameBn: 'টিডব্লিউএস ইয়ারবাডস' },
       { id: 'drones', name: 'DJI Camera Drones & Accessories', nameBn: 'ক্যামেরা ড্রোন' },
       { id: 'smart-lights', name: 'RGB Smart LED Strips & Desk Lights', nameBn: 'স্মার্ট লাইটিং' },
-      { id: 'stylus-pen', name: 'Stylus & Apple Pencil', nameBn: 'স্টাইলাস পেন' }
+      { id: 'power-banks', name: 'High Capacity Power Banks (65W/100W)', nameBn: 'পাওয়ার ব্যাংক' },
+      { id: 'stylus-pen', name: 'Stylus Pens & Accessories', nameBn: 'স্টাইলাস পেন' }
     ]
   },
   {
@@ -514,39 +197,6 @@ export const CATEGORIES: Category[] = [
       { id: 'gaming-peripherals', name: 'RGB Mechanical Gaming Keyboards & High DPI Mice', nameBn: 'গেমিং কীবোর্ড ও মাউস' },
       { id: 'gaming-audio', name: '7.1 Surround Gaming Headsets & Microphones', nameBn: 'গেমিং হেডসেট' },
       { id: 'gaming-streaming', name: 'Elgato Capture Cards & Stream Decks', nameBn: 'স্ট্রিমিং গিয়ার' }
-    ]
-  },
-  {
-    id: 'tv',
-    name: 'TV',
-    nameBn: 'টিভি',
-    icon: 'Tv2',
-    image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?q=80&w=600&auto=format&fit=crop',
-    itemCount: 58,
-    popular: true,
-    subCategories: [
-      { id: '4k-smart-tv', name: '4K Ultra HD Smart Google TVs', nameBn: '৪কে স্মার্ট টিভি' },
-      { id: 'oled-qled', name: 'LG OLED, Samsung Neo QLED & Sony Bravia XR', nameBn: 'ওএলইডি ও কিউএলইডি' },
-      { id: 'interactive-display', name: 'Interactive Flat Touch Panels for Conference & Education', nameBn: 'ইন্টারেক্টিভ প্যানেল' },
-      { id: 'tv-box', name: 'Android TV Box (Xiaomi Mi Box 4K, Apple TV 4K)', nameBn: 'অ্যান্ড্রয়েড টিভি বক্স' },
-      { id: 'soundbars', name: 'Dolby Atmos Home Theater Soundbars', nameBn: 'সাউন্ডবার' },
-      { id: 'tv-mounts', name: 'Hydraulic Wall Mounts & Mobile TV Stands', nameBn: 'টিভি মাউন্ট' }
-    ]
-  },
-  {
-    id: 'appliance',
-    name: 'Appliance',
-    nameBn: 'অ্যাপ্লায়েন্স',
-    icon: 'Wind',
-    image: 'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&w=600&auto=format&fit=crop',
-    itemCount: 42,
-    subCategories: [
-      { id: 'inverter-ac', name: 'Inverter Air Conditioners (Gree, General, Haier 1.5 - 2 Ton)', nameBn: 'ইনভার্টার এসি' },
-      { id: 'refrigerators', name: 'Smart Inverter Refrigerators & Deep Freezers', nameBn: 'ফ্রিজ' },
-      { id: 'microwave-ovens', name: 'Convection & Grill Microwave Ovens', nameBn: 'মাইক্রোওয়েভ ওভেন' },
-      { id: 'washing-machines', name: 'Front & Top Load Automatic Washing Machines', nameBn: 'ওয়াশিং মেশিন' },
-      { id: 'air-purifiers', name: 'HEPA Filter Smart Air Purifiers & Dehumidifiers', nameBn: 'এয়ার পিউরিফায়ার' },
-      { id: 'vacuum-cleaners', name: 'Cordless Handheld & Robot Vacuum Cleaners', nameBn: 'ভ্যাকুয়াম ক্লিনার' }
     ]
   }
 ];

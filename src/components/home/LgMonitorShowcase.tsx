@@ -12,7 +12,9 @@ import {
   Gamepad2,
   Sparkles,
   Layers,
-  Cable
+  Cable,
+  Volume2,
+  PhoneCall
 } from 'lucide-react';
 
 // ══════════════════════════════════════════════════════════════
@@ -1037,8 +1039,9 @@ export const LgMonitorShowcase: React.FC = () => {
                         </span>
                       )}
                       {monitor.speakers && (
-                        <span className="text-[9px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded">
-                          🔊 {monitor.speakers}
+                        <span className="text-[9px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded flex items-center gap-1">
+                          <Volume2 className="w-2.5 h-2.5 text-slate-500" />
+                          <span>{monitor.speakers}</span>
                         </span>
                       )}
                     </div>
@@ -1094,8 +1097,9 @@ export const LgMonitorShowcase: React.FC = () => {
                     </>
                   ) : (
                     <div className="text-center py-2">
-                      <span className="text-xs font-black text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
-                        {language === 'EN' ? '📞 Call for Price' : '📞 মূল্য জানতে কল করুন'}
+                      <span className="text-xs font-black text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200 flex items-center justify-center gap-1.5 w-fit mx-auto">
+                        <PhoneCall className="w-3.5 h-3.5" />
+                        <span>{language === 'EN' ? 'Call for Price' : 'মূল্য জানতে কল করুন'}</span>
                       </span>
                     </div>
                   )}

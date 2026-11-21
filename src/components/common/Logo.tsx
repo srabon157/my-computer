@@ -1,4 +1,5 @@
 import React from 'react';
+import { useOptionalStore } from '../../context/StoreContext';
 
 interface LogoProps {
   className?: string;
@@ -14,6 +15,10 @@ export const Logo: React.FC<LogoProps> = ({
   size = 'md',
   iconOnly = false
 }) => {
+  const store = useOptionalStore();
+  const customLogoUrl = store?.siteSettings?.navbar?.logoUrl || '';
+  const customLogoHeight = store?.siteSettings?.navbar?.logoHeight || 42;
+
   // Logo image is 3:2 landscape — height controls scale, maxWidth prevents overflow.
   // Large maxWidth values ensure the brand text ("MY COMPUTER") is fully visible.
   const sizeMap: Record<string, { hClass: string; maxW: string }> = {
@@ -51,6 +56,22 @@ export const Logo: React.FC<LogoProps> = ({
   }
 
   const { hClass, maxW } = sizeMap[size];
+
+  if (customLogoUrl) {
+    return (
+      <div
+        className={`inline-flex items-center justify-center overflow-hidden select-none flex-shrink-0 ${className}`}
+        style={{ isolation: 'isolate' }}
+      >
+        <img
+          src={customLogoUrl}
+          alt="My Computer"
+          className="w-auto object-contain transition-transform duration-200 hover:scale-105"
+          style={{ height: `${customLogoHeight}px`, maxWidth: maxW }}
+        />
+      </div>
+    );
+  }
 
   // Scale 1.25x inside an overflow-hidden wrapper trims away the baked-in white border
   // padding around the image, making the actual logo and brand name significantly wider & clearer

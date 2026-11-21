@@ -2,8 +2,11 @@ import { Router, type Request, type Response } from 'express';
 import { connectDB, isDbConnected } from '../config/db.ts';
 import { Product } from '../models/Product.ts';
 import { User } from '../models/User.ts';
+import { Admin } from '../models/Admin.ts';
 import { Counter } from '../models/Counter.ts';
+import { seedCategoriesIfEmpty } from './categories.ts';
 import { PRODUCTS } from '../../src/data/mockData.ts';
+import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -17,21 +20,44 @@ export async function runDatabaseSeed(force = false) {
   }
 
   // 1. Seed / verify Admin user
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@mycomputer.com').toLowerCase().trim();
-  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123456';
-  const adminName = process.env.ADMIN_NAME || 'Store Admin';
+  const adminEmail = (process.env.ADMIN_EMAIL || 'salesmycomputer2025@gmail.com').toLowerCase().trim();
+  const adminPassword = process.env.ADMIN_PASSWORD || 'mycomputer';
+  const adminName = process.env.ADMIN_NAME || 'Store Administrator';
+  const adminUsername = (process.env.ADMIN_USERNAME || 'admin').toLowerCase().trim();
 
-  let adminUser = await User.findOne({ email: adminEmail });
-  if (!adminUser) {
-    adminUser = new User({
-      name: adminName,
-      email: adminEmail,
-      password: adminPassword,
-      role: 'admin',
-    });
-    await adminUser.save();
-    console.log(`[Seed] Created initial Admin user: ${adminEmail}`);
-  }
+  // Hash password
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(adminPassword, salt);
+
+  // Ensure in Admin collection
+  await Admin.findOneAndUpdate(
+    { username: adminUsername },
+    {
+      $set: {
+        username: adminUsername,
+        name: adminName,
+        email: adminEmail,
+        password: hashedPassword,
+        role: 'super_admin',
+      },
+    },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+  );
+  console.log(`[Seed] Provisioned Admin account: ${adminUsername} in admins collection`);
+
+  // Ensure in User collection
+  await User.findOneAndUpdate(
+    { email: adminEmail },
+    {
+      $set: {
+        name: adminName,
+        email: adminEmail,
+        password: hashedPassword,
+        role: 'admin',
+      },
+    },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+  );
 
   // 2. Initialize Order Counter if not exists
   const existingCounter = await Counter.findById('orderId');
@@ -40,12 +66,20 @@ export async function runDatabaseSeed(force = false) {
     console.log('[Seed] Initialized Order Counter starting at 10000');
   }
 
-  // 3. Seed Products
+  // 3. Seed Categories
+  await seedCategoriesIfEmpty();
+
+  // 4. Seed Products
   const currentCount = await Product.countDocuments();
   if (currentCount === 0 || force) {
     console.log(`[Seed] Syncing ${PRODUCTS.length} products to MongoDB...`);
     let synced = 0;
     for (const p of PRODUCTS) {
+      // Map security to camera if needed
+      let category = p.category;
+      if (category === 'security' || category === 'cctv-security') category = 'camera';
+      if (category === 'server-storage') category = 'server';
+
       await Product.findOneAndUpdate(
         { productId: p.id },
         {
@@ -58,8 +92,8 @@ export async function runDatabaseSeed(force = false) {
           discountPercentage: p.discountPercentage || 0,
           image: p.images && p.images.length > 0 ? p.images[0] : '',
           images: p.images || [],
-          category: p.category,
-          categoryName: p.categoryName || '',
+          category,
+          categoryName: p.categoryName || category.toUpperCase(),
           subcategory: p.subcategory || '',
           brand: p.brand,
           stock: p.stockCount !== undefined ? p.stockCount : 10,
@@ -75,8 +109,9 @@ export async function runDatabaseSeed(force = false) {
           isFlashSale: !!p.isFlashSale,
           isGaming: !!p.isGaming,
           isSmartHome: !!p.isSmartHome,
+          isVisible: true,
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
       );
       synced++;
     }

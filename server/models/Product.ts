@@ -27,6 +27,7 @@ export interface IProduct extends Document {
   isFlashSale?: boolean;
   isGaming?: boolean;
   isSmartHome?: boolean;
+  isVisible?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -64,6 +65,7 @@ const productSchema = new Schema<IProduct>(
     isFlashSale: { type: Boolean, default: false },
     isGaming: { type: Boolean, default: false },
     isSmartHome: { type: Boolean, default: false },
+    isVisible: { type: Boolean, default: true, index: true },
   },
   {
     timestamps: true,

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import type { Order } from '../../types';
+import { OrderConfirmationModal } from './OrderConfirmationModal';
+import { BkashLogo, NagadLogo, RocketLogo, UpayLogo, CodLogo } from '../common/PaymentLogos';
 import {
   ShieldCheck,
   Truck,
@@ -8,7 +10,6 @@ import {
   Printer,
   Banknote,
   Lock,
-  Sparkles,
   Loader2,
   AlertCircle,
   ArrowLeft,
@@ -18,66 +19,17 @@ import {
   Hash
 } from 'lucide-react';
 
-/* ── MFS & Brand Logos ─────────────────────────────────────── */
-const BkashLogo: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="100" height="100" rx="20" fill="#E2136E" />
-    <path
-      d="M30 65 L48 20 L66 65 Z M48 38 L38 60 L58 60 Z"
-      fill="#ffffff"
-      fillRule="evenodd"
-    />
-    <circle cx="50" cy="50" r="14" fill="#ffffff" />
-    <path d="M44 43 L56 50 L44 57 Z" fill="#E2136E" />
-  </svg>
-);
-
-const NagadLogo: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="100" height="100" rx="20" fill="#F7941D" />
-    <path
-      d="M50 18 C32 18 22 34 22 48 C22 66 36 82 50 82 C64 82 78 66 78 48 C78 34 68 18 50 18 Z M50 68 C40 68 32 58 32 48 C32 38 40 28 50 28 C60 28 68 38 68 48 C68 58 60 68 50 68 Z"
-      fill="#ffffff"
-    />
-    <path
-      d="M50 34 C42 34 38 42 38 48 C38 56 44 62 50 62 C56 62 62 56 62 48 C62 42 58 34 50 34 Z"
-      fill="#ED1C24"
-    />
-  </svg>
-);
-
-const RocketLogo: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="100" height="100" rx="20" fill="#8C3494" />
-    <path
-      d="M50 18 L64 45 L50 40 L36 45 Z M42 43 L58 43 L62 68 L50 62 L38 68 Z M50 64 L56 82 L50 78 L44 82 Z"
-      fill="#ffffff"
-    />
-    <circle cx="50" cy="52" r="5" fill="#8C3494" />
-  </svg>
-);
-
-const UpayLogo: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="100" height="100" rx="20" fill="#002C6C" />
-    <path
-      d="M32 25 L44 25 L44 55 C44 62 46 66 50 66 C54 66 56 62 56 55 L56 25 L68 25 L68 56 C68 70 60 76 50 76 C40 76 32 70 32 56 Z"
-      fill="#FFC400"
-    />
-    <circle cx="68" cy="22" r="5" fill="#FFC400" />
-  </svg>
-);
-
-/* ── Payment method definitions (Card removed, bKash, Nagad, Rocket, Upay active) ── */
+/* ── Payment method definitions (bKash, Nagad, Rocket, Upay, COD with authentic brand logos) ── */
 const PAYMENT_METHODS = [
   {
     id: 'Cash on Delivery',
     label: 'Cash on Delivery (ক্যাশ অন ডেলিভারি)',
     desc: 'Pay when your package arrives at your doorstep',
     tagline: 'Recommended • No advance payment required',
+    logoComponent: CodLogo,
     customIcon: Banknote,
     gradient: 'from-emerald-500 to-teal-600',
-    lightBg: 'bg-emerald-50/60',
+    lightBg: 'bg-emerald-50/70',
     borderActive: 'border-emerald-500',
     ringColor: 'ring-emerald-400/30',
     iconBg: 'bg-emerald-100',
@@ -92,12 +44,12 @@ const PAYMENT_METHODS = [
     tagline: 'Instant mobile payment via bKash App or *247#',
     logoComponent: BkashLogo,
     gradient: 'from-pink-500 to-rose-600',
-    lightBg: 'bg-pink-50/60',
-    borderActive: 'border-pink-500',
+    lightBg: 'bg-pink-50/70',
+    borderActive: 'border-[#E2136E]',
     ringColor: 'ring-pink-400/30',
     iconBg: 'bg-pink-100',
-    iconColor: 'text-pink-600',
-    badgeColor: 'bg-pink-500',
+    iconColor: 'text-[#E2136E]',
+    badgeColor: 'bg-[#E2136E]',
     isMFS: true,
   },
   {
@@ -107,12 +59,12 @@ const PAYMENT_METHODS = [
     tagline: 'Instant digital payment via Nagad App or *167#',
     logoComponent: NagadLogo,
     gradient: 'from-orange-500 to-amber-600',
-    lightBg: 'bg-orange-50/60',
-    borderActive: 'border-orange-500',
+    lightBg: 'bg-orange-50/70',
+    borderActive: 'border-[#F7941D]',
     ringColor: 'ring-orange-400/30',
     iconBg: 'bg-orange-100',
-    iconColor: 'text-orange-600',
-    badgeColor: 'bg-orange-500',
+    iconColor: 'text-[#F7941D]',
+    badgeColor: 'bg-[#F7941D]',
     isMFS: true,
   },
   {
@@ -122,12 +74,12 @@ const PAYMENT_METHODS = [
     tagline: 'DBBL Rocket MFS via App or *322#',
     logoComponent: RocketLogo,
     gradient: 'from-purple-600 to-indigo-700',
-    lightBg: 'bg-purple-50/60',
-    borderActive: 'border-purple-500',
+    lightBg: 'bg-purple-50/70',
+    borderActive: 'border-[#8C3494]',
     ringColor: 'ring-purple-400/30',
     iconBg: 'bg-purple-100',
-    iconColor: 'text-purple-600',
-    badgeColor: 'bg-purple-600',
+    iconColor: 'text-[#8C3494]',
+    badgeColor: 'bg-[#8C3494]',
     isMFS: true,
   },
   {
@@ -137,12 +89,12 @@ const PAYMENT_METHODS = [
     tagline: 'UCB Upay Digital Pay via App or *268#',
     logoComponent: UpayLogo,
     gradient: 'from-blue-700 to-amber-500',
-    lightBg: 'bg-blue-50/60',
-    borderActive: 'border-blue-600',
+    lightBg: 'bg-blue-50/70',
+    borderActive: 'border-[#002C6C]',
     ringColor: 'ring-blue-400/30',
     iconBg: 'bg-blue-100',
-    iconColor: 'text-blue-700',
-    badgeColor: 'bg-blue-700',
+    iconColor: 'text-[#002C6C]',
+    badgeColor: 'bg-[#002C6C]',
     isMFS: true,
   },
 ];
@@ -150,7 +102,7 @@ const PAYMENT_METHODS = [
 const OFFICIAL_PAYMENT_NUMBER = '01873434639';
 
 export const CheckoutPage: React.FC = () => {
-  const { cart, cartSubtotal, couponDiscountBDT, cartTotal, placeOrder, setCurrentView, language } = useStore();
+  const { cart, cartSubtotal, placeOrder, setCurrentView, language } = useStore();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -165,13 +117,15 @@ export const CheckoutPage: React.FC = () => {
     trxId: '',
   });
 
+  const [useDeliveryPhoneAsMFS, setUseDeliveryPhoneAsMFS] = useState(true);
   const [copiedNumber, setCopiedNumber] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
+  const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const shippingCost = formData.district === 'Dhaka' ? 120 : 200;
-  const grandTotal = cartTotal + shippingCost;
+  const grandTotal = cartSubtotal + shippingCost;
   const isMFSSelected = formData.paymentMethod !== 'Cash on Delivery';
 
   const validateBdPhone = (phone: string): boolean => {
@@ -223,9 +177,14 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
+    // Determine effective sender number
+    const finalSenderNumber = useDeliveryPhoneAsMFS
+      ? formData.phone.trim()
+      : formData.senderNumber.trim();
+
     // MFS-specific validations
     if (isMFSSelected) {
-      if (!formData.senderNumber.trim() || !validateBdPhone(formData.senderNumber)) {
+      if (!finalSenderNumber || !validateBdPhone(finalSenderNumber)) {
         setErrorMessage(
           language === 'EN'
             ? `Please enter the 11-digit mobile number from which you sent money via ${formData.paymentMethod}.`
@@ -257,12 +216,13 @@ export const CheckoutPage: React.FC = () => {
         additionalNote: formData.note,
         paymentMethod: formData.paymentMethod,
         paymentNumber: OFFICIAL_PAYMENT_NUMBER,
-        senderNumber: formData.senderNumber.trim(),
+        senderNumber: finalSenderNumber,
         trxId: formData.trxId.trim(),
       });
 
       if (res.success && res.order) {
         setCompletedOrder(res.order);
+        setIsConfirmationModalOpen(true);
       } else {
         setErrorMessage(res.error || (language === 'EN' ? 'Failed to process order' : 'অর্ডার সম্পন্ন হতে সমস্যা হয়েছে'));
       }
@@ -281,6 +241,18 @@ export const CheckoutPage: React.FC = () => {
   if (completedOrder) {
     return (
       <div className="py-8 sm:py-12 max-w-2xl mx-auto px-4 space-y-6 animate-fadeIn">
+        {/* Immediate Pop-up Modal as requested */}
+        <OrderConfirmationModal
+          isOpen={isConfirmationModalOpen}
+          onClose={() => setIsConfirmationModalOpen(false)}
+          order={completedOrder}
+          onTrack={() => {
+            setIsConfirmationModalOpen(false);
+            setCurrentView('order-tracking');
+          }}
+          onPrint={handlePrintInvoice}
+        />
+
         <div className="bg-white p-6 sm:p-10 rounded-3xl border border-emerald-100 shadow-2xl text-center space-y-5 backdrop-blur-sm relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600" />
           
@@ -300,6 +272,21 @@ export const CheckoutPage: React.FC = () => {
                 ? 'Thank you for shopping at My Computer. Your order is registered in our system and ready for processing.'
                 : 'My Computer-এ কেনাকাটা করার জন্য ধন্যবাদ। আপনার অর্ডারটি সফলভাবে সংরক্ষিত হয়েছে।'}
             </p>
+          </div>
+
+          {/* Representative Call Confirmation Notice */}
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-left flex items-start gap-3 shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+              <PhoneCall className="w-4 h-4 animate-bounce" />
+            </div>
+            <div>
+              <strong className="text-blue-950 font-black text-xs block">
+                আমাদের কাস্টমার প্রতিনিধি শীঘ্রই আপনাকে কল করে অর্ডারটি কনফার্ম করবেন
+              </strong>
+              <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                কল করা হবে আপনার নম্বরে: <strong className="text-blue-700 font-mono text-xs">{completedOrder.customerPhone}</strong>। ফোনটি সক্রিয় রাখুন।
+              </p>
+            </div>
           </div>
 
           {/* Key Confirmation Box */}
@@ -461,7 +448,14 @@ export const CheckoutPage: React.FC = () => {
                   required
                   placeholder="01711000111"
                   value={formData.phone}
-                  onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                  onChange={e => {
+                    const val = e.target.value;
+                    setFormData(prev => ({
+                      ...prev,
+                      phone: val,
+                      senderNumber: useDeliveryPhoneAsMFS ? val : prev.senderNumber
+                    }));
+                  }}
                   className="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium min-h-[44px]"
                 />
               </div>
@@ -613,90 +607,186 @@ export const CheckoutPage: React.FC = () => {
 
             {/* MFS Payment Instructions & TrxID Input (Shown when bKash, Nagad, Rocket, or Upay is selected) */}
             {isMFSSelected && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 text-white space-y-4 shadow-xl border border-slate-800 animate-fadeIn">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="p-1.5 rounded-lg bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                      <PhoneCall className="w-4 h-4" />
-                    </span>
+              <div className="rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 space-y-4 shadow-sm animate-fadeIn">
+                {/* Header bar with chosen gateway & Send Money amount */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    {formData.paymentMethod === 'bKash' && <BkashLogo className="w-8 h-8 rounded-xl shadow-xs" />}
+                    {formData.paymentMethod === 'Nagad' && <NagadLogo className="w-8 h-8 rounded-xl shadow-xs" />}
+                    {formData.paymentMethod === 'Rocket' && <RocketLogo className="w-8 h-8 rounded-xl shadow-xs" />}
+                    {formData.paymentMethod === 'Upay' && <UpayLogo className="w-8 h-8 rounded-xl shadow-xs" />}
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                        Official {formData.paymentMethod} Payment Number
-                      </span>
-                      <span className="text-xs text-slate-300">
-                        নিচের নাম্বারে Send Money বা ক্যাশ আউট করুন
-                      </span>
+                      <h5 className="font-black text-sm text-slate-900 flex items-center gap-1.5">
+                        <span>{formData.paymentMethod} পেমেন্ট নির্দেশিকা</span>
+                      </h5>
+                      <p className="text-[11px] text-slate-500">
+                        নিচের ৩টি সহজ ধাপে আপনার পেমেন্ট সম্পন্ন করুন
+                      </p>
                     </div>
                   </div>
 
-                  {/* Payment Number & Copy Button */}
-                  <div className="flex items-center gap-2 bg-slate-800/90 px-3.5 py-2 rounded-xl border border-slate-700/80">
-                    <span className="font-mono text-base sm:text-lg font-black text-amber-400 tracking-wider">
-                      {OFFICIAL_PAYMENT_NUMBER}
-                    </span>
+                  <div className="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-xs flex items-center gap-1.5 shadow-2xs">
+                    <span className="text-[10px] uppercase font-bold text-amber-700">Send Money মোট:</span>
+                    <span className="text-sm font-black text-amber-900">৳{grandTotal.toLocaleString()}</span>
+                  </div>
+                </div>
+
+                {/* Step 1: Official Number Copy */}
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">
+                        ১
+                      </span>
+                      <span className="font-extrabold text-xs text-slate-800">
+                        মাই কম্পিউটার অফিসিয়াল নম্বর (টাকা গ্রহণকারী)
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-slate-400 font-semibold hidden sm:inline">Store Payment Number</span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white p-3 rounded-lg border border-slate-200">
+                    <div>
+                      <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">
+                        অফিসিয়াল {formData.paymentMethod} নম্বর:
+                      </span>
+                      <span className="font-mono text-lg sm:text-xl font-black text-blue-700 tracking-wider">
+                        {OFFICIAL_PAYMENT_NUMBER}
+                      </span>
+                    </div>
+
                     <button
                       type="button"
                       onClick={handleCopyNumber}
-                      className="p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-bold"
-                      title="নম্বর কপি করুন"
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs ${
+                        copiedNumber
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-800 hover:bg-slate-900 text-white'
+                      }`}
                     >
                       {copiedNumber ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="text-emerald-400">কপি হয়েছে!</span>
+                          <Check className="w-4 h-4 text-white" />
+                          <span>নম্বর কপি হয়েছে!</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>কপি</span>
+                          <Copy className="w-4 h-4" />
+                          <span>নম্বর কপি করুন</span>
                         </>
                       )}
                     </button>
                   </div>
-                </div>
 
-                {/* Instructions */}
-                <div className="text-[11px] text-slate-300 space-y-1 bg-white/5 p-3 rounded-xl border border-white/10">
-                  <p className="font-bold text-amber-300 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>পেমেন্ট নির্দেশনা:</span>
+                  <p className="text-[11px] text-slate-500 pl-1 leading-relaxed">
+                    আপনার {formData.paymentMethod} অ্যাপ বা ডায়াল কোড ব্যবহার করে উপরের নম্বরে <strong>৳{grandTotal.toLocaleString()}</strong> টাকা Send Money করুন।
                   </p>
-                  <ol className="list-decimal list-inside space-y-0.5 text-slate-300 pl-1">
-                    <li>আপনার <strong>{formData.paymentMethod}</strong> অ্যাপে বা ইউএসএসডি কোডে যান।</li>
-                    <li><strong className="text-amber-300">{OFFICIAL_PAYMENT_NUMBER}</strong> নাম্বারে মোট <strong>৳{grandTotal.toLocaleString()}</strong> টাকা Send Money করুন।</li>
-                    <li>সফল লেনদেনের পর নিচের ঘরে আপনার <strong>প্রেরক মোবাইল নম্বর</strong> এবং <strong>Transaction ID (TrxID)</strong> লিখুন।</li>
-                  </ol>
                 </div>
 
-                {/* Sender Mobile Number & TrxID Input Fields */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-200 mb-1 flex items-center gap-1">
-                      <PhoneCall className="w-3 h-3 text-emerald-400" />
-                      <span>Sender Phone Number (আপনার নম্বর) <span className="text-red-400">*</span></span>
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="017xxxxxxxx"
-                      value={formData.senderNumber}
-                      onChange={e => setFormData({ ...formData, senderNumber: e.target.value })}
-                      className="w-full p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-slate-500 text-xs font-mono focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 transition-all min-h-[44px]"
-                    />
+                {/* Step 2: Sender Phone Number (Automatic reuse / Smart toggle) */}
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">
+                        ২
+                      </span>
+                      <span className="font-extrabold text-xs text-slate-800">
+                        যে নম্বর থেকে টাকা পাঠিয়েছেন (Sender Number)
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-slate-400 font-semibold hidden sm:inline">টাকা প্রেরক</span>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-200 mb-1 flex items-center gap-1">
-                      <Hash className="w-3 h-3 text-amber-400" />
-                      <span>Transaction ID (TrxID) <span className="text-red-400">*</span></span>
-                    </label>
+                  {/* Auto-reuse toggle */}
+                  <label
+                    htmlFor="samePhoneToggle"
+                    className={`flex items-center justify-between p-3 rounded-lg border transition-all cursor-pointer ${
+                      useDeliveryPhoneAsMFS
+                        ? 'bg-emerald-50/80 border-emerald-300 ring-2 ring-emerald-400/20'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <input
+                        type="checkbox"
+                        id="samePhoneToggle"
+                        checked={useDeliveryPhoneAsMFS}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setUseDeliveryPhoneAsMFS(checked);
+                          if (checked) {
+                            setFormData(prev => ({ ...prev, senderNumber: prev.phone }));
+                          } else {
+                            setFormData(prev => ({ ...prev, senderNumber: '' }));
+                          }
+                        }}
+                        className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <span className="text-xs font-bold text-slate-800 block truncate">
+                          ডেলিভারি মোবাইল নম্বর ({formData.phone ? formData.phone : '01xxxxxxxxx'}) থেকেই টাকা পাঠিয়েছি
+                        </span>
+                        <span className="text-[10px] text-slate-500">
+                          একই নম্বর হলে পুনরায় লেখার প্রয়োজন নেই
+                        </span>
+                      </div>
+                    </div>
+
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ml-2 ${
+                      useDeliveryPhoneAsMFS ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                    }`}>
+                      {useDeliveryPhoneAsMFS ? 'অটো-সংযুক্ত ✓' : 'আলাদা নম্বর'}
+                    </span>
+                  </label>
+
+                  {/* Fallback Manual Input if unchecked */}
+                  {!useDeliveryPhoneAsMFS && (
+                    <div className="pt-1 animate-fadeIn">
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
+                        <PhoneCall className="w-3.5 h-3.5 text-blue-600" />
+                        <span>বিকল্প প্রেরক নম্বর লিখুন (অন্য নম্বর থেকে টাকা পাঠিয়ে থাকলে) <span className="text-red-500">*</span></span>
+                      </label>
+                      <input
+                        type="tel"
+                        required={!useDeliveryPhoneAsMFS}
+                        placeholder="017xxxxxxxx"
+                        value={formData.senderNumber}
+                        onChange={e => setFormData({ ...formData, senderNumber: e.target.value })}
+                        className="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-xs font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all min-h-[42px]"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Step 3: Transaction ID (TrxID) Input */}
+                <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">
+                        ৩
+                      </span>
+                      <span className="font-extrabold text-xs text-blue-950">
+                        লেনদেনের ট্রানজেকশন আইডি (Transaction ID / TrxID) <span className="text-red-500">*</span>
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-blue-600 font-bold bg-blue-100 px-2 py-0.5 rounded-full">বাধ্যতামূলক</span>
+                  </div>
+
+                  <p className="text-[11px] text-slate-600 pl-1">
+                    টাকা পাঠানোর পর {formData.paymentMethod} থেকে এসএমএসে আসা ৮-১০ অক্ষরের ট্রানজেকশন আইডি নিচের ঘরে লিখুন:
+                  </p>
+
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <Hash className="w-4 h-4 text-blue-600" />
+                    </div>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. BL9X4K2P"
+                      placeholder="যেমন: 8LB86A62R বা 9J8B29X1"
                       value={formData.trxId}
                       onChange={e => setFormData({ ...formData, trxId: e.target.value.toUpperCase() })}
-                      className="w-full p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-amber-400 placeholder-slate-500 text-xs font-mono font-bold uppercase focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 transition-all min-h-[44px]"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border-2 border-blue-300 text-blue-950 placeholder-slate-400 text-sm font-mono font-bold uppercase focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30 transition-all min-h-[44px] shadow-2xs"
                     />
                   </div>
                 </div>
@@ -760,13 +850,6 @@ export const CheckoutPage: React.FC = () => {
                 <span>Subtotal (সাবটোটাল):</span>
                 <span className="font-bold text-slate-800">৳{cartSubtotal.toLocaleString()}</span>
               </div>
-
-              {couponDiscountBDT > 0 && (
-                <div className="flex justify-between text-emerald-600 font-bold">
-                  <span>Voucher Discount:</span>
-                  <span>-৳{couponDiscountBDT.toLocaleString()}</span>
-                </div>
-              )}
 
               <div className="flex justify-between text-slate-500">
                 <span>Delivery Charge ({formData.district}):</span>

@@ -1,29 +1,31 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
-import { CATEGORIES } from '../../data/mockData';
 import { Logo } from '../common/Logo';
 import { PCBuildDropdown } from './PCBuildDropdown';
+import type { Product } from '../../types';
 import {
   Search,
-  Mic,
   ShoppingCart,
   Heart,
   GitCompare,
   User,
   PhoneCall,
   Truck,
-  Sparkles,
   ShieldCheck,
-  Percent,
   Menu,
   X,
-  Home,
-  ShoppingBag,
-  Zap,
-  Tv,
   Laptop,
-  ChevronRight,
-  ChevronDown,
+  Monitor,
+  Cpu,
+  HardDrive,
+  Wifi,
+  Camera,
+  Gamepad2,
+  Printer,
+  Keyboard,
+  Headphones,
+  Sparkles,
+  ArrowRight
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -32,126 +34,219 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
   const {
-    currentView,
     setCurrentView,
     language,
     toggleLanguage,
     searchQuery,
     setSearchQuery,
-    setAiSearchOpen,
     cart,
     cartTotal,
     wishlist,
     compareList,
-    filters,
-    setFilters
+    setFilters,
+    products,
+    openProductDetail
   } = useStore();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileSearch, setMobileSearch]     = useState(false);
-  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
-  const [hoveredSubCategory, setHoveredSubCategory] = useState<string | null>(null);
-  const [expandedMobileCat, setExpandedMobileCat] = useState<string | null>(null);
-  const [expandedMobileSubCat, setExpandedMobileSubCat] = useState<string | null>(null);
+  const [mobileSearch, setMobileSearch] = useState(false);
+  const [selectedSearchCategory, setSelectedSearchCategory] = useState<string>('all');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+
+  const searchContainerRef = useRef<HTMLDivElement>(null);
   const categoryNavRef = useRef<HTMLDivElement>(null);
 
-  // Close desktop/tablet category dropdown when clicking outside
+  const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
+
+  // Close search suggestions when clicking outside
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
-      if (categoryNavRef.current && !categoryNavRef.current.contains(e.target as Node)) {
-        setHoveredCategory(null);
-        setHoveredSubCategory(null);
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
       }
     };
     document.addEventListener('click', handleOutsideClick);
     return () => document.removeEventListener('click', handleOutsideClick);
   }, []);
 
-  const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
+  // Real-time Global Search System: Tokenized matching across all MongoDB / catalog products
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return { products: [], totalCount: 0, matchedBrands: [], matchedCategories: [] };
+
+    const tokens = query.split(/\s+/).filter(Boolean);
+
+    let list = products && products.length > 0 ? products : [];
+    if (selectedSearchCategory !== 'all') {
+      list = list.filter(p => p.category === selectedSearchCategory || p.subcategory === selectedSearchCategory);
+    }
+
+    const matchedProducts = list.filter(product => {
+      if (product.isVisible === false) return false;
+      const specsJoined = Array.isArray(product.shortSpecs) ? product.shortSpecs.join(' ') : '';
+      const detailedSpecsJoined = product.specifications 
+        ? Object.values(product.specifications).flatMap(v => Array.isArray(v) ? v.map((item: any) => `${item.label || ''} ${item.value || ''}`) : []).join(' ')
+        : '';
+      const text = `${product.name} ${product.brand} ${product.category} ${product.categoryName || ''} ${product.subcategory || ''} ${product.slug || ''} ${product.id || ''} ${product.description || ''} ${specsJoined} ${detailedSpecsJoined}`.toLowerCase();
+
+      return tokens.every(token => text.includes(token));
+    });
+
+    // Extract relevant matching brands & categories
+    const brandsSet = new Set<string>();
+    const categoriesSet = new Set<string>();
+
+    matchedProducts.forEach(p => {
+      if (p.brand && brandsSet.size < 4) brandsSet.add(p.brand);
+      if (p.category && categoriesSet.size < 4) categoriesSet.add(p.category);
+    });
+
+    return {
+      products: matchedProducts.slice(0, 6),
+      totalCount: matchedProducts.length,
+      matchedBrands: Array.from(brandsSet),
+      matchedCategories: Array.from(categoriesSet),
+    };
+  }, [searchQuery, products, selectedSearchCategory]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      setFilters(prev => ({ ...prev, searchQuery }));
+      setFilters(prev => ({
+        ...prev,
+        searchQuery: searchQuery.trim(),
+        category: selectedSearchCategory !== 'all' ? selectedSearchCategory : null,
+      }));
+      setSearchFocused(false);
+      setMobileSearch(false);
       setCurrentView('shop');
     }
   };
 
-  const handleCategorySelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value;
-    if (val) {
-      setFilters(prev => ({ ...prev, category: val }));
-      setCurrentView('shop');
+  const handleSelectProduct = (product: Product) => {
+    openProductDetail(product.id);
+    setSearchFocused(false);
+    setMobileSearch(false);
+  };
+
+  const handleSelectCategoryFilter = (catId: string) => {
+    setFilters(prev => ({ ...prev, category: catId, searchQuery: '' }));
+    setSearchFocused(false);
+    setMobileSearch(false);
+    setCurrentView('shop');
+  };
+
+  const handleSelectBrandFilter = (brandName: string) => {
+    setFilters(prev => ({ ...prev, brand: [brandName], searchQuery: '' }));
+    setSearchFocused(false);
+    setMobileSearch(false);
+    setCurrentView('shop');
+  };
+
+  // Keyboard navigation inside search suggestions
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!searchFocused || searchResults.products.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHighlightedIndex(prev => (prev < searchResults.products.length - 1 ? prev + 1 : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHighlightedIndex(prev => (prev > 0 ? prev - 1 : searchResults.products.length - 1));
+    } else if (e.key === 'Enter') {
+      if (highlightedIndex >= 0 && highlightedIndex < searchResults.products.length) {
+        e.preventDefault();
+        handleSelectProduct(searchResults.products[highlightedIndex]);
+      }
+    } else if (e.key === 'Escape') {
+      setSearchFocused(false);
     }
   };
 
-  const navLinks = [
-    { label: language === 'EN' ? 'Home'         : 'হোম',          icon: <Home className="w-4 h-4" />,        view: 'home',      onClick: () => { setFilters(p => ({ ...p, category: null })); setCurrentView('home'); } },
-    { label: language === 'EN' ? 'All Products' : 'সকল প্রোডাক্ট', icon: <ShoppingBag className="w-4 h-4" />, view: 'shop',      onClick: () => setCurrentView('shop') },
-    { label: language === 'EN' ? 'PC Builder'   : 'পিসি বিল্ডার',  icon: <Sparkles className="w-4 h-4" />,    view: 'pc-builder',onClick: () => setCurrentView('pc-builder'), highlight: 'orange' },
-    { label: language === 'EN' ? 'Gaming Zone'  : 'গেমিং জোন',    icon: <Zap className="w-4 h-4" />,          view: 'gaming',    onClick: () => { setFilters(p => ({ ...p, category: 'gaming-pc', gamingOnly: true })); setCurrentView('shop'); } },
-    { label: language === 'EN' ? 'Laptops'      : 'ল্যাপটপ',      icon: <Laptop className="w-4 h-4" />,      view: 'laptops',   onClick: () => { setFilters(p => ({ ...p, category: 'laptop' })); setCurrentView('shop'); } },
-    { label: language === 'EN' ? 'TV & AC'      : 'টিভি ও এসি',   icon: <Tv className="w-4 h-4" />,           view: 'tv',        onClick: () => { setFilters(p => ({ ...p, category: 'tv-appliance' })); setCurrentView('shop'); } },
-    { label: language === 'EN' ? 'Top Picks'    : 'জনপ্রিয় পণ্য',  icon: <Sparkles className="w-4 h-4" />,    view: 'offers',    onClick: () => setCurrentView('offers') },
+  // Main Desktop Navigation Links
+  const mainNavItems = [
+    { id: 'all-products', label: language === 'EN' ? 'All Products' : 'সকল পণ্য', onClick: () => { setFilters(p => ({ ...p, category: null })); setCurrentView('shop'); } },
+    { id: 'desktop-laptop', label: language === 'EN' ? 'Desktop & Laptop' : 'ডেস্কটপ ও ল্যাপটপ', onClick: () => { setFilters(p => ({ ...p, category: 'laptop' })); setCurrentView('shop'); }, icon: Laptop },
+    { id: 'components', label: language === 'EN' ? 'Components' : 'কম্পোনেন্টস', onClick: () => { setFilters(p => ({ ...p, category: 'processor' })); setCurrentView('shop'); }, icon: Cpu },
+    { id: 'monitors', label: language === 'EN' ? 'Monitors' : 'মনিটর', onClick: () => { setFilters(p => ({ ...p, category: 'monitor' })); setCurrentView('shop'); }, icon: Monitor },
+    { id: 'storage', label: language === 'EN' ? 'Storage & NAS' : 'স্টোরেজ', onClick: () => { setFilters(p => ({ ...p, category: 'storage' })); setCurrentView('shop'); }, icon: HardDrive },
+    { id: 'networking', label: language === 'EN' ? 'Networking' : 'নেটওয়ার্কিং', onClick: () => { setFilters(p => ({ ...p, category: 'networking' })); setCurrentView('shop'); }, icon: Wifi },
+    { id: 'camera', label: language === 'EN' ? 'Camera & Security' : 'ক্যামেরা', onClick: () => { setFilters(p => ({ ...p, category: 'camera' })); setCurrentView('shop'); }, icon: Camera },
+    { id: 'accessories', label: language === 'EN' ? 'Accessories' : 'এক্সেসরিজ', onClick: () => { setFilters(p => ({ ...p, category: 'accessories' })); setCurrentView('shop'); }, icon: Keyboard },
+    { id: 'printers', label: language === 'EN' ? 'Printers & Office' : 'প্রিন্টার', onClick: () => { setFilters(p => ({ ...p, category: 'office-equipment' })); setCurrentView('shop'); }, icon: Printer },
+    { id: 'gaming', label: language === 'EN' ? 'Gaming Gear' : 'গেমিং', onClick: () => { setFilters(p => ({ ...p, category: 'gaming' })); setCurrentView('shop'); }, icon: Gamepad2 },
+    { id: 'earbuds-headphones', label: language === 'EN' ? 'Earbuds & Headphones' : 'ইয়ারবাডস ও হেডফোন', onClick: () => { setFilters(p => ({ ...p, category: 'earbuds-headphones' })); setCurrentView('shop'); }, icon: Headphones },
+    { id: 'pc-builder', label: language === 'EN' ? 'PC Builder' : 'পিসি বিল্ডার', onClick: () => setCurrentView('pc-builder'), highlight: true, icon: Sparkles },
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full transition-all duration-300">
-
-      {/* ── Ticker Bar (hidden on very small screens) ──────── */}
-      <div className="hidden sm:block relative overflow-hidden text-slate-800 text-xs py-1.5 border-b border-blue-100 bg-gradient-to-r from-sky-100/90 via-blue-50 to-indigo-100/90 shadow-xs">
-        {/* shimmer */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.4) 50%,transparent 100%)', backgroundSize: '200% 100%', animation: 'shimmer 3s linear infinite' }}
-        />
-        <div className="ticker-wrapper">
-          <div className="ticker-inner">
-            {[...Array(2)].map((_, rep) => (
-              <span key={rep} className="flex items-center gap-0">
-                {[
-                  { icon: <PhoneCall className="w-3 h-3 flex-shrink-0" />, text: 'Hotline: 16789 (10AM–8PM)', color: 'text-orange-600' },
-                  { icon: <ShieldCheck className="w-3 h-3 flex-shrink-0" />, text: '100% Genuine · Official Warranty', color: 'text-emerald-700' },
-                  { icon: <Truck className="w-3 h-3 flex-shrink-0" />, text: 'Fast Delivery Inside Dhaka ৳5,000+', color: 'text-blue-700' },
-                  { icon: <Percent className="w-3 h-3 flex-shrink-0" />, text: '0% EMI Available up to 24 Months', color: 'text-purple-700' },
-                  { icon: <Sparkles className="w-3 h-3 flex-shrink-0" />, text: 'Flagship Laptops, Custom Rigs & OLED TVs', color: 'text-amber-700' },
-                ].map((item, i) => (
-                  <span key={i} className="flex items-center gap-0">
-                    <span className={`flex items-center gap-1.5 px-5 font-semibold ${item.color}`}>
-                      {item.icon}{item.text}
-                    </span>
-                    <span className="text-blue-200 px-1">•</span>
-                  </span>
-                ))}
-              </span>
-            ))}
+    <header className="sticky top-0 z-40 w-full bg-white transition-all duration-300">
+      {/* ── Top Utility Reassurance Bar ──────────────────────── */}
+      <div className="hidden sm:block border-b border-slate-200/80 bg-slate-900 text-slate-300 text-xs py-2">
+        <div className="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-1.5 text-slate-200 font-semibold">
+              <PhoneCall className="w-3.5 h-3.5 text-blue-400" />
+              <span>Customer Care: <strong className="text-white">16789</strong> (10:00 AM – 8:00 PM)</span>
+            </div>
+            <div className="hidden md:flex items-center gap-1.5 text-slate-300">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>100% Genuine Tech • Official BD Distributor Warranty</span>
+            </div>
+            <div className="hidden lg:flex items-center gap-1.5 text-slate-300">
+              <Truck className="w-3.5 h-3.5 text-blue-400" />
+              <span>Insured Nationwide Delivery (All 64 Districts)</span>
+            </div>
           </div>
-        </div>
-        {/* right controls */}
-        <div className="absolute right-3 top-0 bottom-0 flex items-center gap-2 bg-gradient-to-l from-indigo-100 via-indigo-100/90 to-transparent pl-6 z-10">
-          <button onClick={toggleLanguage} className="font-bold text-orange-600 hover:text-orange-700 px-1.5 py-0.5 rounded bg-white border border-blue-200 text-[10px] shadow-xs">
-            {language === 'EN' ? 'বাংলা' : 'EN'}
-          </button>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setCurrentView('store-locator')}
+              className="text-slate-300 hover:text-white transition-colors cursor-pointer text-[11px] font-semibold"
+            >
+              Store Locator
+            </button>
+            <span className="text-slate-700">|</span>
+            <button
+              onClick={() => setCurrentView('order-tracking')}
+              className="text-slate-300 hover:text-white transition-colors cursor-pointer text-[11px] font-semibold"
+            >
+              Track Order
+            </button>
+            <span className="text-slate-700">|</span>
+            <button
+              onClick={toggleLanguage}
+              className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
+            >
+              {language === 'EN' ? 'বাংলা' : 'EN'}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* ── Main Header Row ─────────────────────────────────── */}
-      <div className="glass-nav border-b border-slate-200/80 shadow-sm">
-        <div className="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-2.5 flex items-center gap-3 sm:gap-4">
-
-          {/* Mobile: Hamburger */}
+      {/* ── Main Navigation Header Row ──────────────────────── */}
+      <div className="border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-xs relative z-30">
+        <div className="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-3 flex items-center justify-between gap-4">
+          
+          {/* Mobile: Hamburger toggle */}
           <button
             onClick={() => setMobileMenuOpen(prev => !prev)}
-            className="md:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition-all flex-shrink-0"
+            className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer flex-shrink-0"
+            title="Open Menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          {/* Logo */}
+          {/* MY COMPUTER Brand Identity Logo */}
           <div
-            onClick={() => { setFilters(p => ({ ...p, category: null, searchQuery: '' })); setCurrentView('home'); setMobileMenuOpen(false); }}
+            onClick={() => {
+              setFilters(p => ({ ...p, category: null, searchQuery: '' }));
+              setCurrentView('home');
+              setMobileMenuOpen(false);
+            }}
             className="cursor-pointer hover:opacity-90 transition-opacity flex-shrink-0"
           >
-            {/* Mobile: small logo, Desktop: full logo */}
             <div className="hidden sm:block">
               <Logo size="lg" showTagline={true} />
             </div>
@@ -160,128 +255,285 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
             </div>
           </div>
 
-          {/* Desktop Search */}
-          <form
-            onSubmit={handleSearchSubmit}
-            className="hidden lg:flex flex-1 max-w-2xl items-center relative rounded-full bg-slate-100 border border-slate-300/80 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all shadow-inner"
-          >
-            <select
-              onChange={handleCategorySelect}
-              className="bg-transparent text-xs font-semibold text-slate-700 pl-4 pr-2 py-2.5 border-r border-slate-300 focus:outline-none cursor-pointer rounded-l-full max-w-[130px] truncate"
+          {/* ADVANCED GLOBAL PRODUCT SEARCH SYSTEM (Central Component) */}
+          <div ref={searchContainerRef} className="hidden lg:block flex-1 max-w-2xl relative">
+            <form
+              onSubmit={handleSearchSubmit}
+              className={`flex items-center rounded-2xl bg-slate-50 border transition-all duration-200 shadow-inner ${
+                searchFocused ? 'border-blue-600 ring-2 ring-blue-500/10 bg-white' : 'border-slate-300/80 hover:border-slate-400'
+              }`}
             >
-              <option value="">{language === 'EN' ? 'All Categories' : 'সকল'}</option>
-              {CATEGORIES.map(c => (
-                <option key={c.id} value={c.id} className="bg-white text-slate-900">
-                  {language === 'EN' ? c.name : c.nameBn}
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder={language === 'EN' ? 'Search laptops, GPUs, TVs, ACs...' : 'ল্যাপটপ, জিপিইউ, টিভি খুঁজুন...'}
-              className="w-full bg-transparent px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
-            />
-            <button type="button" onClick={() => setAiSearchOpen(true)}
-              className="flex items-center gap-1 px-2 py-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-[11px] font-semibold mr-1 shadow-sm"
-            >
-              <Sparkles className="w-3 h-3 text-orange-300" /><span>AI</span>
-            </button>
-            <button type="button" onClick={() => setAiSearchOpen(true)} className="p-2 text-slate-400 hover:text-orange-500 transition-colors">
-              <Mic className="w-4 h-4" />
-            </button>
-            <button type="submit" className="p-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-full transition-colors px-4 flex items-center justify-center">
-              <Search className="w-4 h-4" />
-            </button>
-          </form>
+              {/* Category selector dropdown inside search */}
+              <select
+                value={selectedSearchCategory}
+                onChange={e => setSelectedSearchCategory(e.target.value)}
+                className="bg-transparent text-xs font-bold text-slate-700 pl-4 pr-2 py-2.5 border-r border-slate-200 focus:outline-hidden cursor-pointer rounded-l-2xl max-w-[140px] truncate"
+              >
+                <option value="all">All Catalog</option>
+                <option value="laptop">Laptops</option>
+                <option value="processor">Components</option>
+                <option value="monitor">Monitors</option>
+                <option value="networking">Networking</option>
+                <option value="camera">Cameras</option>
+                <option value="storage">Storage</option>
+                <option value="accessories">Accessories</option>
+                <option value="gaming">Gaming</option>
+              </select>
 
-          {/* Spacer on mobile */}
-          <div className="flex-1 lg:hidden" />
+              {/* Live search input */}
+              <input
+                type="text"
+                value={searchQuery}
+                onFocus={() => setSearchFocused(true)}
+                onChange={e => setSearchQuery(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={
+                  language === 'EN'
+                    ? 'Search HP laptops, RTX 4060, Canon printers, routers, SSDs...'
+                    : 'ল্যাপটপ, প্রসেসর, গ্রাফিক্স কার্ড, ক্যামেরা খুঁজুন...'
+                }
+                className="w-full bg-transparent px-4 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden"
+              />
 
-          {/* Mobile: Search icon */}
+              {/* Clear button if text present */}
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="p-1.5 text-slate-400 hover:text-slate-600 mr-1"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+
+              {/* Search submit button */}
+              <button
+                type="submit"
+                className="p-2.5 m-1 rounded-xl bg-slate-900 hover:bg-blue-600 text-white transition-colors px-4 flex items-center justify-center cursor-pointer shadow-xs"
+                title="Search Products"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            </form>
+
+            {/* REAL-TIME AUTOCOMPLETE SUGGESTIONS DROPDOWN */}
+            {searchFocused && searchQuery.trim().length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-50 animate-in fade-in duration-150">
+                {searchResults.products.length === 0 ? (
+                  /* Professional No-Results Empty State with Helpful Suggestions */
+                  <div className="p-6 text-center space-y-3">
+                    <p className="text-xs text-slate-500 font-medium">
+                      No matching hardware found for <strong className="text-slate-900">"{searchQuery}"</strong>.
+                    </p>
+                    <div className="text-xs font-semibold text-slate-400">Popular hardware categories:</div>
+                    <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                      {['Laptops', 'Wi-Fi 6 Routers', 'EZVIZ Cameras', 'NVMe SSDs', 'Monitors', 'Mechanical Keyboards'].map(tag => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery(tag);
+                            setFilters(p => ({ ...p, searchQuery: tag }));
+                            setCurrentView('shop');
+                            setSearchFocused(false);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          {tag}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    {/* Matching Category & Brand Shortcuts */}
+                    {(searchResults.matchedCategories.length > 0 || searchResults.matchedBrands.length > 0) && (
+                      <div className="p-3 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quick Jump:</span>
+                        {searchResults.matchedCategories.map(cat => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => handleSelectCategoryFilter(cat)}
+                            className="px-2.5 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold transition-colors cursor-pointer"
+                          >
+                            In {cat.toUpperCase()}
+                          </button>
+                        ))}
+                        {searchResults.matchedBrands.map(b => (
+                          <button
+                            key={b}
+                            type="button"
+                            onClick={() => handleSelectBrandFilter(b)}
+                            className="px-2.5 py-0.5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-800 text-[11px] font-bold transition-colors cursor-pointer"
+                          >
+                            By {b}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Matching Product Cards List */}
+                    <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                      {searchResults.products.map((product, idx) => {
+                        const isHighlighted = idx === highlightedIndex;
+                        const itemPrice = product.discountPrice || product.regularPrice || product.price || 0;
+
+                        return (
+                          <div
+                            key={product.id}
+                            onClick={() => handleSelectProduct(product)}
+                            onMouseEnter={() => setHighlightedIndex(idx)}
+                            className={`p-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                              isHighlighted ? 'bg-blue-50/60' : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <img
+                                src={product.images && product.images.length > 0 ? product.images[0] : '/images/placeholder.webp'}
+                                alt={product.name}
+                                className="w-12 h-12 object-contain rounded-xl bg-white p-1 border border-slate-200 flex-shrink-0"
+                              />
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    {product.brand}
+                                  </span>
+                                  <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                                    {product.stockStatus}
+                                  </span>
+                                </div>
+                                <h4 className="font-bold text-xs text-slate-900 line-clamp-1 leading-snug">
+                                  {product.name}
+                                </h4>
+                                {product.shortSpecs && product.shortSpecs.length > 0 && (
+                                  <p className="text-[11px] text-slate-500 line-clamp-1">
+                                    {product.shortSpecs[0]}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="text-right flex-shrink-0">
+                              <div className="font-black text-xs sm:text-sm text-slate-950">
+                                ৳{itemPrice.toLocaleString()}
+                              </div>
+                              <span className="text-[10px] text-blue-600 font-bold flex items-center gap-0.5 justify-end mt-0.5">
+                                <span>View</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Bottom view all matching items footer */}
+                    <div className="p-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-500 pl-2">
+                        Found <strong className="text-slate-900">{searchResults.totalCount}</strong> matching products
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleSearchSubmit}
+                        className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>See All Results</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Mobile search trigger icon */}
           <button
             onClick={() => setMobileSearch(prev => !prev)}
-            className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition-all"
+            className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            title="Search"
           >
             <Search className="w-5 h-5" />
           </button>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-1 sm:gap-2">
-            {/* Compare - hidden on mobile */}
+          {/* Action Center Buttons: Compare, Wishlist, PC Builder, Cart, Account */}
+          <div className="flex items-center gap-2">
+            
+            {/* Compare Shortcut */}
             <button
               onClick={() => setCurrentView('compare')}
-              className="hidden sm:flex relative p-2.5 text-slate-700 hover:text-blue-600 hover:bg-slate-100 rounded-xl transition-all"
-              title="Compare"
+              className="hidden md:flex relative p-2.5 text-slate-700 hover:text-blue-600 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+              title="Compare Hardware"
             >
               <GitCompare className="w-5 h-5" />
               {compareList.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-blue-600 text-white font-bold text-[9px] rounded-full flex items-center justify-center">{compareList.length}</span>
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-blue-600 text-white font-bold text-[9px] rounded-full flex items-center justify-center">
+                  {compareList.length}
+                </span>
               )}
             </button>
 
-            {/* Wishlist - hidden on mobile */}
+            {/* Wishlist Shortcut */}
             <button
               onClick={() => setCurrentView('user-dashboard')}
-              className="hidden sm:flex relative p-2.5 text-slate-700 hover:text-red-500 hover:bg-slate-100 rounded-xl transition-all"
-              title="Wishlist"
+              className="hidden md:flex relative p-2.5 text-slate-700 hover:text-rose-600 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+              title="Saved Items"
             >
               <Heart className="w-5 h-5" />
               {wishlist.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center">{wishlist.length}</span>
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-600 text-white font-bold text-[9px] rounded-full flex items-center justify-center">
+                  {wishlist.length}
+                </span>
               )}
             </button>
 
-            {/* PC Build Dropdown — always visible */}
+            {/* PC Builder Header Dropdown */}
             <PCBuildDropdown />
 
-            {/* Cart */}
+            {/* Shopping Cart Button */}
             <button
               onClick={onOpenCart}
-              className="flex items-center gap-2 bg-slate-900 hover:bg-blue-600 text-white px-2.5 sm:px-3.5 py-2 rounded-xl transition-all shadow-md group"
+              className="flex items-center gap-2 bg-slate-900 hover:bg-blue-600 text-white px-3 sm:px-3.5 py-2 rounded-xl transition-all shadow-md group cursor-pointer"
             >
               <div className="relative">
-                <ShoppingCart className="w-5 h-5 text-orange-400 group-hover:text-white transition-colors" />
+                <ShoppingCart className="w-5 h-5 text-blue-400 group-hover:text-white transition-colors" />
                 {cartItemCount > 0 && (
-                  <span className="absolute -top-2 -right-2.5 w-4 h-4 bg-orange-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center animate-bounce">{cartItemCount}</span>
+                  <span className="absolute -top-2 -right-2.5 w-4 h-4 bg-blue-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center">
+                    {cartItemCount}
+                  </span>
                 )}
               </div>
               <div className="hidden md:block text-left">
-                <p className="text-[10px] text-slate-300 leading-none">{language === 'EN' ? 'Cart' : 'কার্ট'}</p>
-                <p className="text-xs font-extrabold leading-tight text-orange-400">৳{cartTotal.toLocaleString()}</p>
+                <p className="text-[10px] text-slate-300 uppercase tracking-wider leading-none">Cart</p>
+                <p className="text-xs font-black leading-tight text-white">৳{cartTotal.toLocaleString()}</p>
               </div>
             </button>
 
-            {/* User - hidden on mobile (shown in MobileNav) */}
+            {/* Account Profile Button */}
             <button
               onClick={() => setCurrentView('user-dashboard')}
-              className="hidden sm:flex p-2.5 text-slate-700 hover:text-blue-600 hover:bg-slate-100 rounded-xl transition-all border border-slate-200"
-              title="Account"
+              className="hidden sm:flex p-2.5 text-slate-700 hover:text-blue-600 hover:bg-slate-100 rounded-xl transition-all border border-slate-200 cursor-pointer"
+              title="Customer Account"
             >
               <User className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Mobile Search Bar (expandable) */}
+        {/* Mobile Search Bar Expansion */}
         {mobileSearch && (
-          <div className="lg:hidden px-3 pb-3 animate-fade-down">
-            <form onSubmit={handleSearchSubmit} className="flex items-center rounded-xl bg-slate-100 border border-slate-300 focus-within:border-blue-500 transition-all">
+          <div className="lg:hidden px-4 pb-3">
+            <form onSubmit={handleSearchSubmit} className="flex items-center rounded-xl bg-slate-100 border border-slate-300 focus-within:border-blue-600">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder={language === 'EN' ? 'Search products...' : 'প্রোডাক্ট খুঁজুন...'}
+                placeholder="Search laptops, components, networking..."
                 autoFocus
-                className="flex-1 bg-transparent px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
+                className="flex-1 bg-transparent px-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden"
               />
-              <button type="button" onClick={() => setAiSearchOpen(true)}
-                className="p-2 text-blue-500 hover:text-blue-600 transition-colors"
-              >
-                <Sparkles className="w-4 h-4" />
-              </button>
-              <button type="submit" className="p-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-colors">
+              <button type="submit" className="p-2.5 bg-slate-900 text-white rounded-r-xl">
                 <Search className="w-4 h-4" />
               </button>
             </form>
@@ -289,463 +541,74 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
         )}
       </div>
 
-      {/* ── Category Navigation Bar (All 18 Categories from User) ── */}
-      <div ref={categoryNavRef} className="hidden md:block bg-white border-b border-slate-200 shadow-sm relative z-30">
+      {/* ── Secondary Category Navigation Bar ────────────────── */}
+      <div ref={categoryNavRef} className="hidden lg:block bg-white border-b border-slate-200/80 shadow-xs relative z-20">
         <div className="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 flex items-center justify-between">
-          {/* Horizontal list of all 18 categories */}
-          <nav className="flex items-center gap-0 overflow-visible no-scrollbar py-0 flex-1 justify-between relative">
-            {CATEGORIES.map((category, idx) => {
-              const isSelected = filters.category === category.id;
-              const isHovered = hoveredCategory === category.id;
-              const isRightAligned = idx >= 8;
-
+          <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0">
+            {mainNavItems.map(item => {
+              const Icon = item.icon;
               return (
-                <div
-                  key={category.id}
-                  className="relative group"
-                  onMouseEnter={() => {
-                    setHoveredCategory(category.id);
-                    setHoveredSubCategory(null);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredCategory(null);
-                    setHoveredSubCategory(null);
-                  }}
+                <button
+                  key={item.id}
+                  onClick={item.onClick}
+                  className={`px-3 py-3 text-xs font-extrabold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer border-b-2 ${
+                    item.highlight
+                      ? 'border-transparent text-blue-600 bg-blue-50/70 hover:bg-blue-100/70 rounded-t-lg font-black'
+                      : 'border-transparent text-slate-700 hover:text-blue-600 hover:border-blue-600'
+                  }`}
                 >
-                  <button
-                    onClick={(e) => {
-                      // On touch/tablet devices, if category has dropdown subcategories, first tap toggles it open
-                      if (category.subCategories && category.subCategories.length > 0) {
-                        if (hoveredCategory !== category.id) {
-                          e.stopPropagation();
-                          setHoveredCategory(category.id);
-                          setHoveredSubCategory(null);
-                          return;
-                        }
-                      }
-                      setFilters(prev => ({ ...prev, category: category.id, brand: [] }));
-                      setCurrentView('shop');
-                      setHoveredCategory(null);
-                      setHoveredSubCategory(null);
-                    }}
-                    className={`px-2 lg:px-2.5 xl:px-3 py-3 text-[12px] lg:text-[12.5px] xl:text-[13px] font-extrabold whitespace-nowrap transition-all flex items-center gap-0.5 relative ${
-                      isHovered || isSelected
-                        ? 'text-orange-600 font-black'
-                        : 'text-slate-950 hover:text-orange-600'
-                    }`}
-                  >
-                    {/* Top orange accent bar on hover/active just like screenshot */}
-                    {(isHovered || isSelected) && (
-                      <span className="absolute top-0 left-0 right-0 h-[2.5px] bg-orange-600 animate-fadeIn" />
-                    )}
-                    <span>{category.name}</span>
-                  </button>
-
-                  {/* Hover / Tap Dropdown matching user screenshot */}
-                  {category.subCategories && category.subCategories.length > 0 && isHovered && (
-                    <div
-                      className={`absolute top-full ${isRightAligned ? 'right-0' : 'left-0'} min-w-[230px] bg-white border border-slate-200 shadow-[0_12px_36px_rgba(0,0,0,0.18)] border-t-2 border-t-orange-600 py-1.5 z-50 animate-fadeIn`}
-                    >
-                      <div className="max-h-[500px] overflow-visible py-0.5">
-                        {category.subCategories.map(sub => {
-                          const isShowAll = sub.isShowAll;
-                          const hasChildren = sub.hasChildren || (sub.children && sub.children.length > 0);
-
-                          return (
-                            <div
-                              key={sub.id}
-                              className="relative group/sub"
-                              onMouseEnter={() => setHoveredSubCategory(sub.id)}
-                            >
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  // On touch devices, if sub has children, toggle flyout
-                                  if (hasChildren && hoveredSubCategory !== sub.id) {
-                                    setHoveredSubCategory(sub.id);
-                                    return;
-                                  }
-                                  if (sub.id === 'lg-monitors') {
-                                    setCurrentView('lg-monitors');
-                                    setHoveredCategory(null);
-                                    setHoveredSubCategory(null);
-                                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                                    return;
-                                  }
-                                  if (sub.id === 'asus-monitors') {
-                                    setCurrentView('asus-monitors');
-                                    setHoveredCategory(null);
-                                    setHoveredSubCategory(null);
-                                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                                    return;
-                                  }
-                                  if (sub.id === 'samsung-monitors') {
-                                    setFilters(prev => ({ ...prev, category: 'monitor', brand: ['Samsung'] }));
-                                    setCurrentView('shop');
-                                    setHoveredCategory(null);
-                                    setHoveredSubCategory(null);
-                                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                                    return;
-                                  }
-                                  if (isShowAll) {
-                                    setFilters(prev => ({ ...prev, category: category.id, brand: [] }));
-                                  } else {
-                                    setFilters(prev => ({ ...prev, category: sub.id, brand: [] }));
-                                  }
-                                  setCurrentView('shop');
-                                  setHoveredCategory(null);
-                                  setHoveredSubCategory(null);
-                                }}
-                                className={`w-full text-left px-4 py-2 text-[13px] transition-colors flex items-center justify-between group-hover/sub:bg-sky-50 group-hover/sub:text-orange-600 ${
-                                  isShowAll
-                                    ? 'font-black text-slate-950 border-t border-slate-100 mt-1 pt-2 hover:bg-orange-50/50'
-                                    : 'font-semibold text-slate-900'
-                                }`}
-                              >
-                                <span>{sub.name}</span>
-                                {hasChildren && (
-                                  <span className="text-[#f87171] text-sm font-bold opacity-75 group-hover/sub:opacity-100 group-hover/sub:translate-x-0.5 transition-all">
-                                    ›
-                                  </span>
-                                )}
-                              </button>
-
-                              {/* Nested 2nd-level Flyout on hover or tap */}
-                              {sub.children && sub.children.length > 0 && (
-                                <div
-                                  className={`absolute top-0 ${isRightAligned ? 'right-full -mr-1' : 'left-full -ml-1'} min-w-[215px] bg-white border border-slate-200 shadow-[0_12px_36px_rgba(0,0,0,0.22)] border-t-2 border-t-orange-600 py-1.5 z-[60] animate-fadeIn ${
-                                    hoveredSubCategory === sub.id ? 'block' : 'hidden group-hover/sub:block'
-                                  }`}
-                                >
-                                  <div className="max-h-[460px] overflow-y-auto no-scrollbar py-0.5">
-                                    {sub.children.map(child => (
-                                      <button
-                                        key={child.name}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          if (child.brand) {
-                                            setFilters(prev => ({
-                                              ...prev,
-                                              category: child.id || category.id,
-                                              brand: [child.brand as any]
-                                            }));
-                                          } else {
-                                            setFilters(prev => ({
-                                              ...prev,
-                                              category: child.id,
-                                              brand: []
-                                            }));
-                                          }
-                                          setCurrentView('shop');
-                                          setHoveredCategory(null);
-                                          setHoveredSubCategory(null);
-                                        }}
-                                        className="w-full text-left px-4 py-2 text-[12.5px] font-normal text-slate-700 hover:text-orange-600 hover:bg-slate-50 transition-colors flex items-center justify-between"
-                                      >
-                                        <span>{child.name}</span>
-                                      </button>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                  {Icon && <Icon className={`w-3.5 h-3.5 ${item.highlight ? 'text-blue-600' : 'text-slate-500'}`} />}
+                  <span>{item.label}</span>
+                </button>
               );
             })}
           </nav>
         </div>
       </div>
 
-      {/* ── Mobile Horizontal Quick Category Strip (1-Tap Access) ── */}
-      <div className="md:hidden bg-white border-b border-slate-200 px-3 py-2 overflow-x-auto no-scrollbar flex items-center gap-1.5 shadow-sm">
-        <button
-          onClick={() => setMobileMenuOpen(true)}
-          className="flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold text-[11px] px-3 py-1.5 rounded-xl flex-shrink-0 shadow-sm"
-        >
-          <Menu className="w-3.5 h-3.5" />
-          <span>{language === 'EN' ? 'Categories' : 'ক্যাটাগরি'}</span>
-        </button>
-        {CATEGORIES.map(cat => {
-          const isSelected = filters.category === cat.id;
-          return (
-            <button
-              key={cat.id}
-              onClick={() => {
-                if (cat.subCategories && cat.subCategories.length > 0) {
-                  setExpandedMobileCat(cat.id);
-                  setExpandedMobileSubCat(null);
-                  setMobileMenuOpen(true);
-                } else {
-                  setFilters(p => ({ ...p, category: cat.id, brand: [] }));
-                  setCurrentView('shop');
-                }
-              }}
-              className={`text-[11.5px] font-semibold px-2.5 py-1.5 rounded-xl whitespace-nowrap flex-shrink-0 transition-all border flex items-center gap-1 ${
-                isSelected
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm font-bold'
-                  : 'bg-slate-100/90 text-slate-700 border-slate-200/80 hover:border-orange-500'
-              }`}
-            >
-              <span>{language === 'EN' ? cat.name : cat.nameBn}</span>
-              {cat.subCategories && cat.subCategories.length > 0 && (
-                <ChevronDown className="w-2.5 h-2.5 opacity-60" />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── Mobile Slide-Down Menu ───────────────────────────── */}
+      {/* ── Mobile Navigation Drawer ────────────────────────── */}
       {mobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 z-50 glass-nav border-b border-slate-200 shadow-2xl animate-fade-down max-h-[85vh] overflow-y-auto">
-          {/* Mobile Drawer Brand Header */}
-          <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
-            <Logo size="sm" />
-            <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Official Tech Store</span>
-          </div>
-
-          {/* All 18 Categories - Interactive Accordion Dropdowns for Mobile */}
-          <div className="px-3 py-3 border-b border-slate-200">
-            <div className="flex items-center justify-between mb-2.5 px-1">
-              <p className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                {language === 'EN' ? 'Categories & Dropdowns (18)' : 'ক্যাটাগরি ও মেনু (১৮টি)'}
-              </p>
-              <span className="text-[10px] bg-orange-500/10 text-orange-600 font-bold px-2 py-0.5 rounded-full">
-                Tap to Expand
-              </span>
-            </div>
-
-            <div className="space-y-1.5">
-              {CATEGORIES.map(category => {
-                const isCatExpanded = expandedMobileCat === category.id;
-                const isCatSelected = filters.category === category.id;
-                const hasSubs = category.subCategories && category.subCategories.length > 0;
-
-                return (
-                  <div
-                    key={category.id}
-                    className={`rounded-xl border transition-all overflow-hidden ${
-                      isCatExpanded
-                        ? 'border-orange-500/50 bg-orange-50/40 shadow-sm'
-                        : isCatSelected
-                        ? 'border-blue-500 bg-blue-50/50'
-                        : 'border-slate-200 bg-slate-50/70 hover:border-slate-300'
-                    }`}
-                  >
-                    {/* Category Header Row */}
-                    <div className="flex items-center justify-between p-2">
-                      <button
-                        onClick={() => {
-                          setFilters(p => ({ ...p, category: category.id, brand: [] }));
-                          setCurrentView('shop');
-                          setMobileMenuOpen(false);
-                        }}
-                        className="flex-1 flex items-center gap-2.5 text-left min-w-0"
-                      >
-                        <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${
-                          isCatSelected
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'bg-white text-slate-700 border border-slate-200'
-                        }`}>
-                          {category.name.slice(0, 2).toUpperCase()}
-                        </span>
-                        <div className="min-w-0">
-                          <p className={`text-xs font-bold truncate ${
-                            isCatSelected ? 'text-blue-600' : 'text-slate-800'
-                          }`}>
-                            {language === 'EN' ? category.name : category.nameBn}
-                          </p>
-                          <p className="text-[10px] text-slate-400">
-                            {category.itemCount} {language === 'EN' ? 'products' : 'পণ্য'}
-                          </p>
-                        </div>
-                      </button>
-
-                      {/* Dropdown Expand Toggle */}
-                      {hasSubs && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setExpandedMobileCat(prev => prev === category.id ? null : category.id);
-                            setExpandedMobileSubCat(null);
-                          }}
-                          className={`px-2 py-1 rounded-lg transition-all flex items-center gap-1 text-[11px] font-bold ${
-                            isCatExpanded
-                              ? 'bg-orange-500 text-white shadow-sm'
-                              : 'bg-white text-slate-600 hover:text-orange-600 border border-slate-200'
-                          }`}
-                          aria-label={`Toggle ${category.name} dropdown`}
-                        >
-                          <span className="text-[10px]">{isCatExpanded ? 'Close' : 'Menu'}</span>
-                          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isCatExpanded ? 'rotate-180' : ''}`} />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Level 1 Subcategories Accordion */}
-                    {hasSubs && isCatExpanded && (
-                      <div className="border-t border-orange-200/60 bg-white/95 px-2 py-2 space-y-1 animate-fadeIn">
-                        {/* Show All link */}
-                        <button
-                          onClick={() => {
-                            setFilters(p => ({ ...p, category: category.id, brand: [] }));
-                            setCurrentView('shop');
-                            setMobileMenuOpen(false);
-                          }}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg bg-orange-50 text-orange-600 font-extrabold text-[11.5px] hover:bg-orange-100 flex items-center justify-between"
-                        >
-                          <span>{language === 'EN' ? `View All ${category.name} Products` : `${category.nameBn} এর সকল পণ্য দেখুন`}</span>
-                          <ChevronRight className="w-3.5 h-3.5 text-orange-500" />
-                        </button>
-
-                        {/* Subcategories list */}
-                        {category.subCategories!.map(sub => {
-                          const hasChildren = sub.children && sub.children.length > 0;
-                          const isSubExpanded = expandedMobileSubCat === sub.id;
-
-                          return (
-                            <div key={sub.id} className="rounded-lg overflow-hidden border border-slate-100">
-                              <div className="flex items-center justify-between px-2.5 py-1.5 hover:bg-slate-50 transition-colors">
-                                <button
-                                  onClick={() => {
-                                    if (sub.id === 'lg-monitors') {
-                                      setCurrentView('lg-monitors');
-                                      setMobileMenuOpen(false);
-                                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                                      return;
-                                    }
-                                    if (sub.id === 'asus-monitors') {
-                                      setCurrentView('asus-monitors');
-                                      setMobileMenuOpen(false);
-                                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                                      return;
-                                    }
-                                    if (sub.id === 'samsung-monitors') {
-                                      setFilters(p => ({ ...p, category: 'monitor', brand: ['Samsung'] }));
-                                      setCurrentView('shop');
-                                      setMobileMenuOpen(false);
-                                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                                      return;
-                                    }
-                                    if (sub.isShowAll) {
-                                      setFilters(p => ({ ...p, category: category.id, brand: [] }));
-                                    } else {
-                                      setFilters(p => ({ ...p, category: sub.id, brand: [] }));
-                                    }
-                                    setCurrentView('shop');
-                                    setMobileMenuOpen(false);
-                                  }}
-                                  className="text-left flex-1 text-xs font-semibold text-slate-700 hover:text-orange-600 truncate"
-                                >
-                                  {sub.name}
-                                </button>
-
-                                {hasChildren && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setExpandedMobileSubCat(prev => prev === sub.id ? null : sub.id);
-                                    }}
-                                    className={`p-1 rounded text-slate-400 hover:text-orange-500 transition-all ${
-                                      isSubExpanded ? 'text-orange-500' : ''
-                                    }`}
-                                  >
-                                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isSubExpanded ? 'rotate-180' : ''}`} />
-                                  </button>
-                                )}
-                              </div>
-
-                              {/* Level 2 Sub-options / Brands (Mobile flyout accordion) */}
-                              {hasChildren && isSubExpanded && (
-                                <div className="pl-3 pr-2 py-1.5 space-y-1 bg-slate-50/80 border-t border-slate-100">
-                                  {sub.children!.map(child => (
-                                    <button
-                                      key={child.name}
-                                      onClick={() => {
-                                        if (child.brand) {
-                                          setFilters(p => ({
-                                            ...p,
-                                            category: child.id || category.id,
-                                            brand: [child.brand as any]
-                                          }));
-                                        } else {
-                                          setFilters(p => ({
-                                            ...p,
-                                            category: child.id,
-                                            brand: []
-                                          }));
-                                        }
-                                        setCurrentView('shop');
-                                        setMobileMenuOpen(false);
-                                      }}
-                                      className="w-full text-left px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:text-orange-600 hover:bg-white rounded-md transition-colors flex items-center justify-between"
-                                    >
-                                      <span>{child.name}</span>
-                                      <ChevronRight className="w-2.5 h-2.5 opacity-40 text-orange-500" />
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Nav Links */}
-          <div className="px-4 py-3">
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Quick Navigation</p>
-            <div className="flex flex-col gap-1">
-              {navLinks.map(link => (
+        <div className="lg:hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex">
+          <div className="bg-white w-4/5 max-w-sm h-full shadow-2xl overflow-y-auto flex flex-col justify-between p-5 animate-in slide-in-from-left duration-200">
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+                <Logo size="md" showTagline={false} />
                 <button
-                  key={link.view}
-                  onClick={() => { link.onClick(); setMobileMenuOpen(false); }}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition-all ${
-                    currentView === link.view
-                      ? 'bg-blue-600 text-white font-bold'
-                      : link.highlight === 'orange'
-                      ? 'text-orange-600 bg-orange-50'
-                      : link.highlight === 'red'
-                      ? 'text-red-600 bg-red-50'
-                      : 'text-slate-700 hover:bg-slate-100'
-                  }`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-2 rounded-xl text-slate-500 hover:bg-slate-100"
                 >
-                  {link.icon}
-                  {link.label}
+                  <X className="w-5 h-5" />
                 </button>
-              ))}
-              <button
-                onClick={() => { setCurrentView('admin'); setMobileMenuOpen(false); }}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-indigo-600 hover:bg-indigo-50 transition-all"
-              >
-                <Zap className="w-4 h-4" /> Admin Panel
-              </button>
+              </div>
+
+              {/* Mobile Category List */}
+              <div className="py-4 space-y-1">
+                {mainNavItems.map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      item.onClick();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold text-slate-800 hover:bg-slate-100 flex items-center justify-between"
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-slate-200 text-xs text-slate-500 space-y-2">
+              <div className="flex items-center gap-2">
+                <PhoneCall className="w-4 h-4 text-blue-600" />
+                <span className="font-bold text-slate-800">Hotline: 16789</span>
+              </div>
+              <p>IDB Bhaban &amp; Multiplan Center, Dhaka</p>
             </div>
           </div>
 
-          {/* Bottom: Language + Theme */}
-          <div className="px-4 py-3 border-t border-slate-200 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <PhoneCall className="w-3.5 h-3.5 text-orange-500" />
-              <span className="font-medium">Hotline: 16789</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button onClick={toggleLanguage} className="font-bold text-orange-600 px-3 py-1 rounded-lg bg-orange-50 border border-orange-200 text-xs">
-                {language === 'EN' ? 'বাংলা' : 'EN'}
-              </button>
-            </div>
-          </div>
+          <div className="flex-1" onClick={() => setMobileMenuOpen(false)} />
         </div>
       )}
     </header>

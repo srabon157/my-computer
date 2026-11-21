@@ -6,9 +6,12 @@ import { useScrollReveal, useStaggerReveal } from '../../hooks/useScrollReveal';
 import { Gamepad2, ChevronRight, Zap } from 'lucide-react';
 
 export const GamingZone: React.FC = () => {
-  const { setCurrentView, setFilters, language } = useStore();
+  const { setCurrentView, setFilters, language, products } = useStore();
 
-  const gamingProducts = PRODUCTS.filter(p => p.isGaming || p.category === 'gaming-pc');
+  const productList = products && products.length > 0 ? products : PRODUCTS;
+  const gamingProducts = productList.filter(
+    p => p.isVisible !== false && (p.isGaming || p.category === 'gaming' || p.category === 'gaming-pc')
+  );
 
   const { ref: headerRef, inView: headerInView } = useScrollReveal<HTMLDivElement>();
   const { containerRef, inView: gridInView } = useStaggerReveal<HTMLDivElement>(4);

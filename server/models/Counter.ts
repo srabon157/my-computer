@@ -20,7 +20,7 @@ export async function getNextOrderId(): Promise<string> {
     const counter = await Counter.findByIdAndUpdate(
       'orderId',
       { $inc: { seq: 1 } },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
+      { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true }
     );
     const seqNum = counter ? counter.seq : Math.floor(10000 + Math.random() * 90000);
     return `MC-${seqNum}`;

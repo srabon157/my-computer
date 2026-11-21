@@ -1,6 +1,6 @@
-﻿import React from 'react';
+import React from 'react';
 import { useStore } from '../../context/StoreContext';
-import { GitCompare, Trash2, ShoppingCart } from 'lucide-react';
+import { GitCompare, Trash2, ShoppingCart, Star, X } from 'lucide-react';
 
 export const ComparePage: React.FC = () => {
   const { compareList, removeFromCompare, clearCompare, addToCart, setCurrentView } = useStore();
@@ -54,10 +54,10 @@ export const ComparePage: React.FC = () => {
                 <th key={p.id} className="p-4 min-w-[220px] text-center border-l border-slate-200 relative">
                   <button
                     onClick={() => removeFromCompare(p.id)}
-                    className="absolute top-2 right-2 p-1 text-slate-400 hover:text-red-500"
+                    className="absolute top-2 right-2 p-1 text-slate-400 hover:text-red-500 rounded"
                     title="Remove"
                   >
-                    ✕
+                    <X className="w-3.5 h-3.5" />
                   </button>
                   <img src={p.images[0]} alt={p.name} className="w-24 h-24 object-contain mx-auto mb-2" />
                   <h4 className="font-bold text-slate-900 line-clamp-2">{p.name}</h4>
@@ -88,7 +88,12 @@ export const ComparePage: React.FC = () => {
             <tr>
               <td className="p-4 font-bold text-slate-500">Rating</td>
               {compareList.map(p => (
-                <td key={p.id} className="p-4 text-center font-bold text-amber-500 border-l border-slate-200">★ {p.rating} ({p.reviewCount})</td>
+                <td key={p.id} className="p-4 text-center border-l border-slate-200">
+                  <div className="flex items-center justify-center gap-1 text-amber-500 font-bold text-xs">
+                    <Star className="w-3.5 h-3.5 fill-current" />
+                    <span>{p.rating} ({p.reviewCount})</span>
+                  </div>
+                </td>
               ))}
             </tr>
             <tr>

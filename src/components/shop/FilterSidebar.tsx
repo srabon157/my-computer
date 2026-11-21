@@ -4,7 +4,9 @@ import { CATEGORIES, BRANDS } from '../../data/mockData';
 import { SlidersHorizontal, RotateCcw } from 'lucide-react';
 
 export const FilterSidebar: React.FC = () => {
-  const { filters, setFilters, resetFilters, language } = useStore();
+  const { filters, setFilters, resetFilters, language, categories } = useStore();
+
+  const categoryList = (categories && categories.length > 0 ? categories : CATEGORIES).filter(c => c.isVisible !== false);
 
   const handleCategoryChange = (catId: string | null) => {
     setFilters(prev => ({ ...prev, category: catId }));
@@ -57,7 +59,7 @@ export const FilterSidebar: React.FC = () => {
           >
             <span>All Categories</span>
           </button>
-          {CATEGORIES.map(cat => (
+          {categoryList.map(cat => (
             <button
               key={cat.id}
               onClick={() => handleCategoryChange(cat.id)}

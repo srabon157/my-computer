@@ -58,20 +58,36 @@ export function updateLocalOrderStatus(orderId: string, orderStatus: string, pay
   try {
     ensureDataFile();
     const orders = getLocalOrders();
-    const target = orders.find((o: any) => o.orderId === orderId);
+    const target = orders.find((o: any) => o.orderId === orderId || o.orderId?.toLowerCase() === orderId.toLowerCase() || o._id === orderId);
     if (target) {
       target.orderStatus = orderStatus;
-      if (paymentStatus) target.paymentStatus = paymentStatus;
-      target.updatedAt = new Date().toISOString();
-      const stepIndex = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'].indexOf(orderStatus);
-      if (stepIndex >= 0 && target.trackingSteps) {
-        target.trackingSteps = target.trackingSteps.map((step: any, idx: number) => ({
-          ...step,
-          completed: idx <= stepIndex,
-          current: idx === stepIndex,
-          date: idx <= stepIndex && step.date === 'Pending' ? new Date().toISOString().split('T')[0] : step.date,
-        }));
+      if (paymentStatus) {
+        target.paymentStatus = paymentStatus;
+      } else if (orderStatus === 'Confirmed' && target.trxId) {
+        target.paymentStatus = 'Paid';
       }
+      target.updatedAt = new Date().toISOString();
+
+      if (orderStatus === 'Cancelled') {
+        if (target.trackingSteps) {
+          target.trackingSteps = [
+            ...target.trackingSteps.filter((s: any) => s.completed),
+            { title: 'Order Cancelled', date: new Date().toISOString().split('T')[0], completed: true, current: true }
+          ];
+        }
+      } else {
+        const stepMilestones = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'];
+        const stepIndex = stepMilestones.indexOf(orderStatus);
+        if (stepIndex >= 0 && target.trackingSteps) {
+          target.trackingSteps = target.trackingSteps.map((step: any, idx: number) => ({
+            ...step,
+            completed: idx <= stepIndex,
+            current: idx === (stepIndex < stepMilestones.length - 1 ? stepIndex + 1 : stepIndex),
+            date: idx <= stepIndex && (step.date === 'Pending' || !step.date) ? new Date().toISOString().split('T')[0] : step.date,
+          }));
+        }
+      }
+
       fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2), 'utf8');
       return target;
     }
@@ -110,13 +126,13 @@ function isValidBdPhone(phone: string): boolean {
 ordersRouter.post('/', async (req: Request, res: Response) => {
   try {
     const body = req.body || {};
-    const customerName = body.customerName;
-    const customerPhone = body.phone || body.customerPhone;
-    const customerEmail = body.email || body.customerEmail;
-    const shippingAddress = body.address || body.shippingAddress;
-    const area = body.area || '';
-    const district = body.district || 'Dhaka';
-    const additionalNote = body.additionalNote || body.note || '';
+    const customerName = body.customerName || body.customer?.name || body.name;
+    const customerPhone = body.phone || body.customerPhone || body.customer?.phone;
+    const customerEmail = body.email || body.customerEmail || body.customer?.email || '';
+    const shippingAddress = body.address || body.shippingAddress || body.delivery?.address;
+    const area = body.area || body.delivery?.area || '';
+    const district = body.district || body.delivery?.district || 'Dhaka';
+    const additionalNote = body.additionalNote || body.note || body.delivery?.note || '';
     const items = body.products || body.items;
     const paymentMethod = body.paymentMethod || 'Cash on Delivery';
     const paymentNumber = body.paymentNumber || '01873434639';
@@ -378,24 +394,39 @@ ordersRouter.get('/', verifyAdminToken, async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/orders/:id - Get single order details
+// GET /api/orders/:id - Get single order details (by Order ID or customer phone)
 ordersRouter.get('/:id', async (req: Request, res: Response) => {
   try {
-    const id = String(req.params.id);
+    const rawId = String(req.params.id).trim();
+    if (!rawId) {
+      return res.status(400).json({ success: false, error: 'Order reference required' });
+    }
+
     let order: any = null;
 
     try {
       await connectDB();
       if (isDbConnected()) {
-        order = await Order.findOne({
-          $or: [{ orderId: id }, { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }],
-        }).lean();
+        const queryConditions: any[] = [
+          { orderId: new RegExp(`^${rawId}$`, 'i') },
+          { 'customer.phone': rawId },
+        ];
+        if (rawId.match(/^[0-9a-fA-F]{24}$/)) {
+          queryConditions.push({ _id: rawId });
+        }
+        order = await Order.findOne({ $or: queryConditions }).sort({ createdAt: -1 }).lean();
       }
     } catch {}
 
     if (!order) {
       const local = getLocalOrders();
-      order = local.find((o: any) => o.orderId === id || o._id === id);
+      order = local.find(
+        (o: any) =>
+          o.orderId?.toLowerCase() === rawId.toLowerCase() ||
+          o.customer?.phone === rawId ||
+          o.customerPhone === rawId ||
+          o._id === rawId
+      );
     }
 
     if (order) {
@@ -403,18 +434,73 @@ ordersRouter.get('/:id', async (req: Request, res: Response) => {
       return;
     }
 
-    res.status(404).json({ success: false, error: 'Order not found' });
+    res.status(404).json({ success: false, error: `No order found with reference "${rawId}"` });
   } catch (error: any) {
     console.error('[Orders GET Single Error]:', error);
     res.status(500).json({ success: false, error: error.message || 'Internal Server Error' });
   }
 });
 
-// PUT /api/orders/:id - Update Order Status (Admin protected)
-ordersRouter.put('/:id', verifyAdminToken, async (req: Request, res: Response) => {
+// GET /api/orders/track/:query - Dedicated live tracking endpoint
+ordersRouter.get('/track/:query', async (req: Request, res: Response) => {
+  try {
+    const query = String(req.params.query).trim();
+    if (!query) {
+      return res.status(400).json({ success: false, error: 'Tracking reference required' });
+    }
+
+    let order: any = null;
+    let ordersList: any[] = [];
+
+    try {
+      await connectDB();
+      if (isDbConnected()) {
+        const queryConditions: any[] = [
+          { orderId: new RegExp(`^${query}$`, 'i') },
+          { 'customer.phone': query },
+        ];
+        if (query.match(/^[0-9a-fA-F]{24}$/)) {
+          queryConditions.push({ _id: query });
+        }
+        ordersList = await Order.find({ $or: queryConditions }).sort({ createdAt: -1 }).lean();
+        if (ordersList.length > 0) order = ordersList[0];
+      }
+    } catch {}
+
+    if (!order) {
+      const local = getLocalOrders();
+      ordersList = local.filter(
+        (o: any) =>
+          o.orderId?.toLowerCase() === query.toLowerCase() ||
+          o.customer?.phone === query ||
+          o.customerPhone === query ||
+          o._id === query
+      );
+      if (ordersList.length > 0) order = ordersList[0];
+    }
+
+    if (order) {
+      return res.json({
+        success: true,
+        order,
+        orders: ordersList,
+        totalFound: ordersList.length,
+      });
+    }
+
+    res.status(404).json({ success: false, error: `No order found for "${query}"` });
+  } catch (error: any) {
+    console.error('[Orders Track Error]:', error);
+    res.status(500).json({ success: false, error: error.message || 'Internal Server Error' });
+  }
+});
+
+// PUT /api/orders/:id and /api/orders/:id/status - Update Order Status (Admin protected)
+const handleUpdateOrderStatus = async (req: Request, res: Response) => {
   try {
     const id = String(req.params.id);
-    const { orderStatus, paymentStatus } = req.body;
+    const orderStatus = (req.body.orderStatus || req.body.status) as OrderStatus;
+    const paymentStatus = req.body.paymentStatus;
 
     const validStatuses: OrderStatus[] = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
     if (orderStatus && !validStatuses.includes(orderStatus)) {
@@ -447,16 +533,29 @@ ordersRouter.put('/:id', verifyAdminToken, async (req: Request, res: Response) =
             }
           }
 
-          if (orderStatus) {
+          if (orderStatus === 'Cancelled') {
+            order.orderStatus = 'Cancelled';
+            if (order.trackingSteps) {
+              order.trackingSteps = [
+                ...order.trackingSteps.filter((s: any) => s.completed),
+                { title: 'Order Cancelled', date: new Date().toISOString().split('T')[0], completed: true, current: true }
+              ];
+            }
+          } else if (orderStatus) {
             order.orderStatus = orderStatus;
-            const stepIndex = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'].indexOf(orderStatus);
+            const stepMilestones = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'];
+            const stepIndex = stepMilestones.indexOf(orderStatus);
             if (stepIndex >= 0 && order.trackingSteps) {
               order.trackingSteps = order.trackingSteps.map((step: any, idx: number) => ({
                 ...step,
                 completed: idx <= stepIndex,
-                current: idx === stepIndex,
-                date: idx <= stepIndex && step.date === 'Pending' ? new Date().toISOString().split('T')[0] : step.date,
+                current: idx === (stepIndex < stepMilestones.length - 1 ? stepIndex + 1 : stepIndex),
+                date: idx <= stepIndex && (step.date === 'Pending' || !step.date) ? new Date().toISOString().split('T')[0] : step.date,
               }));
+            }
+
+            if (orderStatus === 'Confirmed' && order.trxId) {
+              order.paymentStatus = 'Paid';
             }
           }
 
@@ -480,7 +579,10 @@ ordersRouter.put('/:id', verifyAdminToken, async (req: Request, res: Response) =
     console.error('[Orders PUT Error]:', error);
     res.status(500).json({ success: false, error: error.message || 'Failed to update order' });
   }
-});
+};
+
+ordersRouter.put('/:id', verifyAdminToken, handleUpdateOrderStatus);
+ordersRouter.put('/:id/status', verifyAdminToken, handleUpdateOrderStatus);
 
 // DELETE /api/orders/:id - Delete Order (Admin protected)
 ordersRouter.delete('/:id', verifyAdminToken, async (req: Request, res: Response) => {

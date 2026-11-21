@@ -42,7 +42,7 @@ export function verifyAdminToken(req: AuthenticatedRequest, res: Response, next:
     }
     req.admin = decoded;
     next();
-  } catch (_err: any) {
+  } catch {
     res.status(401).json({
       success: false,
       error: 'Invalid or expired token. Please log in again.',

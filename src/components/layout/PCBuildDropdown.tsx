@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { PRODUCTS } from '../../data/mockData';
 import type { Product, PCBuildComponent } from '../../types';
@@ -224,7 +224,7 @@ export const PCBuildDropdown: React.FC = () => {
               {pcBuildCompatibilityIssue ? (
                 <><AlertTriangle className="w-3 h-3 flex-shrink-0" /><span className="line-clamp-2">{pcBuildCompatibilityIssue}</span></>
               ) : filledCount > 0 ? (
-                <><CheckCircle2 className="w-3 h-3 flex-shrink-0" /><span>Components compatible ✓</span></>
+                <><CheckCircle2 className="w-3 h-3 flex-shrink-0" /><span>Components verified compatible</span></>
               ) : (
                 <><Sparkles className="w-3 h-3 flex-shrink-0" /><span>Select components to build your PC</span></>
               )}

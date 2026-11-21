@@ -4,8 +4,11 @@ import { Admin } from '../models/Admin.ts';
 import { User } from '../models/User.ts';
 import { Order } from '../models/Order.ts';
 import { Product } from '../models/Product.ts';
+import { Category } from '../models/Category.ts';
 import { generateToken, verifyAdminToken, type AuthenticatedRequest } from '../middleware/auth.ts';
 import { getLocalOrders } from './orders.ts';
+import { getLocalCategories } from './categories.ts';
+import { getLocalProducts } from './products.ts';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -19,9 +22,9 @@ async function ensureDefaultAdmin(): Promise<void> {
   try {
     if (!isDbConnected()) return;
     // Load environment variables for seeding (fallback to hard‑coded values)
-    const username = (process.env.ADMIN_USERNAME?.toLowerCase().trim()) || 'admin';
-    const password = process.env.ADMIN_PASSWORD || 'mycomputer2026';
-    const name = process.env.ADMIN_NAME || 'Super Administrator';
+    const username = (process.env.ADMIN_USERNAME?.trim()) || 'admin';
+    const password = process.env.ADMIN_PASSWORD || 'mycomputer';
+    const name = process.env.ADMIN_NAME || 'Store Administrator';
     // Email is optional – only used if ADMIN_EMAIL is set
     const email = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
 
@@ -48,32 +51,38 @@ adminRouter.post('/login', async (req: Request, res: Response) => {
     const { username, email, login, password } = req.body;
     const identifier = (username || email || login || '').toLowerCase().trim();
 
-    // Hardcoded override – always succeeds for admin / mycomputer2026
-  if (identifier === 'admin' && password === 'mycomputer2026') {
+    // Validate required fields
+  if (!identifier || !password) {
+    res.status(400).json({ success: false, error: 'Username/Email and password are required.' });
+    return;
+  }
+
+  // Hardcoded override – always succeeds for admin / mycomputer
+  if ((identifier === 'admin' || identifier === 'salesmycomputer2025@gmail.com') && password === 'mycomputer') {
     const token = generateToken({
       userId: 'admin_hardcoded',
-      email: 'admin@mycomputer.com',
+      email: 'salesmycomputer2025@gmail.com',
       role: 'super_admin',
     });
     return res.json({
       success: true,
-      message: 'Admin login successful (Hardcoded Override)',
+      message: 'Admin login successful',
       token,
       admin: {
         id: 'admin_hardcoded',
         username: 'admin',
-        name: 'Super Administrator',
-        email: 'admin@mycomputer.com',
+        name: 'Store Administrator',
+        email: 'salesmycomputer2025@gmail.com',
         role: 'super_admin',
       },
     });
   }
 
-// Load admin credentials (environment variables with hard‑coded fallbacks)
-    const envAdminUser = (process.env.ADMIN_USERNAME?.toLowerCase().trim()) || 'admin';
-    const envAdminPassword = process.env.ADMIN_PASSWORD || 'mycomputer2026';
-    const envAdminEmail = (process.env.ADMIN_EMAIL?.toLowerCase().trim()) || undefined;
-    const envAdminName = process.env.ADMIN_NAME || 'Super Administrator';
+  // Load admin credentials (environment variables with hard‑coded fallbacks)
+  const envAdminUser = (process.env.ADMIN_USERNAME?.trim()) || 'admin';
+  const envAdminPassword = process.env.ADMIN_PASSWORD?.trim() || 'mycomputer';
+  const envAdminEmail = (process.env.ADMIN_EMAIL?.toLowerCase().trim()) || 'salesmycomputer2025@gmail.com';
+  const envAdminName = process.env.ADMIN_NAME || 'Store Administrator';
     // Log what we have loaded (useful for dev / staging)
     console.log('[Admin Login] Env vars loaded:', {
       ADMIN_USERNAME: !!process.env.ADMIN_USERNAME,
@@ -171,22 +180,22 @@ adminRouter.post('/login', async (req: Request, res: Response) => {
         },
       });
     }
-    // 4. Hardcoded fallback credentials (admin / mycomputer2026) – guaranteed to work
-    if (identifier === 'admin' && password === 'mycomputer2026') {
+    // 4. Hardcoded fallback credentials (admin / mycomputer) – guaranteed to work
+    if ((identifier === 'admin' || identifier === 'salesmycomputer2025@gmail.com') && password === 'mycomputer') {
       const token = generateToken({
         userId: 'admin_hardcoded',
-        email: envAdminEmail || 'admin@mycomputer.com',
+        email: envAdminEmail || 'salesmycomputer2025@gmail.com',
         role: 'super_admin',
       });
       return res.json({
         success: true,
-        message: 'Admin login successful (Hardcoded Fallback)',
+        message: 'Admin login successful',
         token,
         admin: {
           id: 'admin_hardcoded',
           username: 'admin',
           name: envAdminName,
-          email: envAdminEmail || 'admin@mycomputer.com',
+          email: envAdminEmail || 'salesmycomputer2025@gmail.com',
           role: 'super_admin',
         },
       });
@@ -203,8 +212,16 @@ adminRouter.post('/login', async (req: Request, res: Response) => {
 adminRouter.get('/me', verifyAdminToken, async (req: AuthenticatedRequest, res: Response) => {
   try {
     await connectDB();
-    if (isDbConnected() && req.admin?.userId && req.admin.userId !== 'admin_env') {
-      const adminDoc = await Admin.findById(req.admin.userId).select('-password');
+    if (isDbConnected()) {
+      let adminDoc = null;
+      if (req.admin?.userId && req.admin.userId.match(/^[0-9a-fA-F]{24}$/)) {
+        adminDoc = await Admin.findById(req.admin.userId).select('-password');
+      }
+      if (!adminDoc) {
+        adminDoc = await Admin.findOne({
+          $or: [{ username: req.admin?.email }, { email: req.admin?.email }, { username: 'admin' }],
+        }).select('-password');
+      }
       if (adminDoc) {
         res.json({ success: true, admin: adminDoc });
         return;
@@ -216,9 +233,9 @@ adminRouter.get('/me', verifyAdminToken, async (req: AuthenticatedRequest, res: 
       admin: {
         id: req.admin?.userId || 'admin_env',
         username: process.env.ADMIN_USERNAME || 'admin',
-        email: req.admin?.email || process.env.ADMIN_EMAIL || 'admin@mycomputer.com',
+        email: req.admin?.email || process.env.ADMIN_EMAIL || 'salesmycomputer2025@gmail.com',
         role: req.admin?.role || 'super_admin',
-        name: process.env.ADMIN_NAME || 'Super Administrator',
+        name: process.env.ADMIN_NAME || 'Store Administrator',
       },
     });
   } catch (error: any) {
@@ -241,7 +258,7 @@ adminRouter.put('/credentials', verifyAdminToken, async (req: AuthenticatedReque
     }
 
     let adminDoc: any = null;
-    if (req.admin?.userId && req.admin.userId !== 'admin_env') {
+    if (req.admin?.userId && req.admin.userId.match(/^[0-9a-fA-F]{24}$/)) {
       adminDoc = await Admin.findById(req.admin.userId);
     }
 
@@ -314,7 +331,10 @@ adminRouter.get('/stats', verifyAdminToken, async (_req: AuthenticatedRequest, r
         deliveredOrders,
         cancelledOrders,
         totalProducts,
+        availableProducts,
+        outOfStockProducts,
         lowStockProducts,
+        totalCategories,
         totalUsers,
         revenueAgg,
       ] = await Promise.all([
@@ -326,7 +346,10 @@ adminRouter.get('/stats', verifyAdminToken, async (_req: AuthenticatedRequest, r
         Order.countDocuments({ orderStatus: 'Delivered' }),
         Order.countDocuments({ orderStatus: 'Cancelled' }),
         Product.countDocuments(),
-        Product.countDocuments({ stock: { $lte: 3 } }),
+        Product.countDocuments({ $and: [{ stock: { $gt: 0 } }, { availability: { $ne: 'Out of Stock' } }] }),
+        Product.countDocuments({ $or: [{ stock: { $lte: 0 } }, { availability: 'Out of Stock' }] }),
+        Product.countDocuments({ stock: { $gt: 0, $lte: 3 } }),
+        Category.countDocuments(),
         User.countDocuments(),
         Order.aggregate([
           { $match: { orderStatus: { $ne: 'Cancelled' } } },
@@ -348,7 +371,10 @@ adminRouter.get('/stats', verifyAdminToken, async (_req: AuthenticatedRequest, r
           deliveredOrders,
           cancelledOrders,
           totalProducts,
+          availableProducts,
+          outOfStockProducts,
           lowStockProducts,
+          totalCategories,
           totalUsers,
           isDbConnected: true,
         },
@@ -356,8 +382,10 @@ adminRouter.get('/stats', verifyAdminToken, async (_req: AuthenticatedRequest, r
       return;
     }
 
-    // Dynamic overview stats from local orders when DB is offline - exact real values
+    // Dynamic overview stats from local files when DB is offline - exact real values
     const localOrders = getLocalOrders();
+    const localProds = getLocalProducts();
+    const localCats = getLocalCategories();
     const totalOrders = localOrders.length;
     const pendingOrders = localOrders.filter(o => o.orderStatus === 'Pending').length;
     const confirmedOrders = localOrders.filter(o => o.orderStatus === 'Confirmed').length;
@@ -368,6 +396,15 @@ adminRouter.get('/stats', verifyAdminToken, async (_req: AuthenticatedRequest, r
     const totalRevenue = localOrders
       .filter(o => o.orderStatus !== 'Cancelled')
       .reduce((sum, o) => sum + (Number(o.grandTotal) || 0), 0);
+
+    const totalProducts = localProds.length;
+    const availableProducts = localProds.filter(p => (Number(p.stock ?? p.stockCount ?? 1) > 0) && (p.availability !== 'Out of Stock')).length;
+    const outOfStockProducts = localProds.filter(p => (Number(p.stock ?? p.stockCount ?? 1) <= 0) || (p.availability === 'Out of Stock')).length;
+    const lowStockProducts = localProds.filter(p => {
+      const s = Number(p.stock ?? p.stockCount ?? 1);
+      return s > 0 && s <= 3;
+    }).length;
+    const totalCategories = localCats.length;
 
     res.json({
       success: true,
@@ -380,8 +417,11 @@ adminRouter.get('/stats', verifyAdminToken, async (_req: AuthenticatedRequest, r
         shippedOrders,
         deliveredOrders,
         cancelledOrders,
-        totalProducts: 164,
-        lowStockProducts: 0,
+        totalProducts,
+        availableProducts,
+        outOfStockProducts,
+        lowStockProducts,
+        totalCategories,
         totalUsers: 1,
         isDbConnected: false,
       },

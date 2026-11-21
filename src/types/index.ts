@@ -1,4 +1,15 @@
 export type CategoryId = 
+  | 'camera'
+  | 'networking'
+  | 'software'
+  | 'server'
+  | 'storage'
+  | 'accessories'
+  | 'gadget'
+  | 'gaming'
+  | 'security'
+  | 'onu-device'
+  | 'server-storage'
   | 'desktop'
   | 'laptop'
   | 'component'
@@ -7,15 +18,6 @@ export type CategoryId =
   | 'phone'
   | 'tablet'
   | 'office-equipment'
-  | 'camera'
-  | 'security'
-  | 'networking'
-  | 'onu-device'
-  | 'software'
-  | 'server-storage'
-  | 'accessories'
-  | 'gadget'
-  | 'gaming'
   | 'tv'
   | 'appliance'
   | 'desktop-pc'
@@ -24,13 +26,13 @@ export type CategoryId =
   | 'graphics-card'
   | 'motherboard'
   | 'ram'
-  | 'storage'
   | 'keyboard-mouse'
   | 'headphone-audio'
   | 'cctv-security'
   | 'tv-appliance'
   | 'air-conditioner'
-  | 'mobile-tablet';
+  | 'mobile-tablet'
+  | (string & {});
 
 export type BrandName = 
   | 'Apple'
@@ -121,6 +123,9 @@ export interface Product {
   category: CategoryId;
   categoryName: string;
   subcategory?: string;
+  description?: string;
+  price?: number;
+  productId?: string;
   badge?: 'Hot' | 'New' | 'Flash Sale' | 'Best Seller' | 'Offer' | 'Popular' | 'Top Tier' | 'Super Deal' | 'Hot Deal' | 'Pro Grade' | 'Enterprise' | 'Essential' | 'Pure Copper' | 'AI Powered' | (string & {});
   regularPrice: number; // in BDT
   discountPrice: number; // in BDT
@@ -133,6 +138,7 @@ export interface Product {
   isFlashSale?: boolean;
   isGaming?: boolean;
   isSmartHome?: boolean;
+  isVisible?: boolean;
   laptopSegment?: 'Business' | 'Student' | 'Creator' | 'Gaming' | 'Budget' | 'Premium';
   images: string[];
   shortSpecs: string[];
@@ -140,7 +146,7 @@ export interface Product {
   warranty: string;
   emiAvailable: boolean;
   emiStartingBDT?: number;
-  pcBuilderCategory?: 'cpu' | 'motherboard' | 'ram' | 'gpu' | 'storage' | 'psu' | 'case' | 'cooler';
+  pcBuilderCategory?: 'cpu' | 'motherboard' | 'ram' | 'gpu' | 'storage' | 'psu' | 'case' | 'cooler' | 'fans' | 'monitor' | 'keyboard' | 'mouse' | 'accessories' | (string & {});
   wattage?: number; // for PC builder calculation
   socketType?: string; // for compatibility check (e.g. LGA1700, AM5)
   ramType?: string; // e.g., DDR4, DDR5
@@ -166,7 +172,9 @@ export interface Category {
   icon: string;
   image: string;
   itemCount: number;
+  order?: number;
   popular?: boolean;
+  isVisible?: boolean;
   subCategories?: SubCategory[];
 }
 
@@ -184,7 +192,7 @@ export interface CartItem {
 }
 
 export interface PCBuildComponent {
-  slotId: 'cpu' | 'motherboard' | 'ram' | 'gpu' | 'storage' | 'psu' | 'case' | 'cooler';
+  slotId: 'cpu' | 'motherboard' | 'ram' | 'gpu' | 'storage' | 'psu' | 'case' | 'cooler' | 'fans' | 'monitor' | 'keyboard' | 'mouse' | 'accessories' | (string & {});
   slotName: string;
   slotNameBn: string;
   icon: string;
@@ -298,3 +306,60 @@ export type ViewMode =
   | 'lg-monitors'
   | 'asus-monitors'
   | 'samsung-monitors';
+
+export type CardSection = 
+  | 'homepage-hero' 
+  | 'category-card' 
+  | 'product-card' 
+  | 'promo-banner' 
+  | 'value-proposition' 
+  | 'store-location' 
+  | 'custom';
+
+export type CardStatus = 'published' | 'draft';
+export type CardDevice = 'all' | 'desktop' | 'mobile';
+
+export interface SiteCard {
+  _id?: string;
+  id: string;
+  name: string;
+  section: CardSection;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  badge?: string;
+  tagline?: string;
+  price?: number;
+  discountPrice?: number;
+  currency?: string;
+  image?: string;
+  images?: string[];
+  icon?: string;
+  buttonText?: string;
+  buttonLink?: string;
+  buttonTarget?: '_self' | '_blank';
+  secondaryButtonText?: string;
+  secondaryButtonLink?: string;
+  secondaryButtonTarget?: '_self' | '_blank';
+  backgroundColor?: string;
+  textColor?: string;
+  accentColor?: string;
+  borderColor?: string;
+  borderWidth?: string;
+  borderRadius?: string;
+  shadow?: string;
+  padding?: string;
+  cardHeight?: string;
+  titleSize?: string;
+  titleWeight?: string;
+  displayOrder: number;
+  columnsSpan?: number;
+  isVisible: boolean;
+  status: CardStatus;
+  targetDevice?: CardDevice;
+  targetEntityId?: string;
+  customClasses?: string;
+  metadata?: Record<string, any>;
+  createdAt?: string;
+  updatedAt?: string;
+}
