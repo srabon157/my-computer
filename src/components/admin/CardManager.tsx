@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../../context/StoreContext';
+<<<<<<< HEAD
 import { resolveImageUrl } from '../../lib/api';
+=======
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 import type { SiteCard, CardSection, CardStatus, CardDevice } from '../../types';
 import {
   LayoutGrid,
@@ -151,9 +154,14 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+<<<<<<< HEAD
     const isImage = (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|svg|avif|jfif|bmp)$/i.test(file.name);
     if (!isImage) {
       addToast('Invalid File', 'Please select a valid image file (PNG, JPG, WEBP, SVG, etc.).', 'warning');
+=======
+    if (!file.type.startsWith('image/')) {
+      addToast('Invalid File', 'Please select a valid image file (PNG, JPG, WEBP).', 'warning');
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       return;
     }
 
@@ -163,6 +171,7 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
     }
 
     setUploadingCardImage(true);
+<<<<<<< HEAD
 
     // Read local data URL immediately for instant UI feedback
     const reader = new FileReader();
@@ -182,11 +191,21 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${authToken || ''}`,
+=======
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token || ''}`,
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
         body: formData,
       });
 
       const data = await res.json();
+<<<<<<< HEAD
       if (res.ok && data.success) {
         const finalUrl = data.url || data.dataUri || data.fileUrl;
         setEditingCard(prev => ({ ...prev, image: finalUrl }));
@@ -196,6 +215,16 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
       }
     } catch (err: any) {
       addToast('Upload Notice', 'Using local image preview. Click Save to persist.', 'info');
+=======
+      if (res.ok && data.success && data.url) {
+        setEditingCard(prev => ({ ...prev, image: data.url }));
+        addToast('Image Uploaded', 'New card image uploaded successfully.', 'success');
+      } else {
+        addToast('Upload Failed', data.error || 'Failed to upload image.', 'warning');
+      }
+    } catch (err: any) {
+      addToast('Upload Error', err.message || 'Network error while uploading image.', 'warning');
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
     } finally {
       setUploadingCardImage(false);
       if (cardFileInputRef.current) {
@@ -221,20 +250,29 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
     }
   }, [isEditorOpen, deleteTarget]);
 
+<<<<<<< HEAD
   // Auth token resolver with session fallback
   const getAuthToken = useCallback(() => {
     return token || sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token') || '';
   }, [token]);
 
+=======
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
   // Fetch all cards for admin
   const fetchAdminCards = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
+<<<<<<< HEAD
       const authToken = getAuthToken();
       const res = await fetch('/api/cards/all', {
         headers: {
           Authorization: `Bearer ${authToken}`,
+=======
+      const res = await fetch('/api/cards/all', {
+        headers: {
+          Authorization: `Bearer ${token || ''}`,
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
       });
       const data = await res.json();
@@ -298,7 +336,11 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+<<<<<<< HEAD
           Authorization: `Bearer ${getAuthToken()}`,
+=======
+          Authorization: `Bearer ${token || ''}`,
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
         body: JSON.stringify({ isVisible: nextState }),
       });
@@ -333,7 +375,11 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+<<<<<<< HEAD
           Authorization: `Bearer ${getAuthToken()}`,
+=======
+          Authorization: `Bearer ${token || ''}`,
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
         body: JSON.stringify({ displayOrder: newOrder }),
       });
@@ -365,7 +411,11 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+<<<<<<< HEAD
           Authorization: `Bearer ${getAuthToken()}`,
+=======
+          Authorization: `Bearer ${token || ''}`,
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
         body: JSON.stringify(clonedCard),
       });
@@ -431,7 +481,11 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
         method,
         headers: {
           'Content-Type': 'application/json',
+<<<<<<< HEAD
           Authorization: `Bearer ${getAuthToken()}`,
+=======
+          Authorization: `Bearer ${token || ''}`,
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
         body: JSON.stringify(payload),
       });
@@ -464,7 +518,11 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
       const res = await fetch(`/api/cards/${deleteTarget.id}`, {
         method: 'DELETE',
         headers: {
+<<<<<<< HEAD
           Authorization: `Bearer ${getAuthToken()}`,
+=======
+          Authorization: `Bearer ${token || ''}`,
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
       });
       const data = await res.json();
@@ -676,7 +734,11 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
                   {card.image && (
                     <div
                       className="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-multiply group-hover:scale-105 transition-transform duration-500"
+<<<<<<< HEAD
                       style={{ backgroundImage: `url(${resolveImageUrl(card.image)})` }}
+=======
+                      style={{ backgroundImage: `url(${card.image})` }}
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
                     />
                   )}
 
@@ -1114,12 +1176,17 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
                         {editingCard.image ? (
                           <div className="relative w-28 h-28 rounded-xl overflow-hidden border border-slate-700 bg-slate-900 shrink-0 group shadow-md">
                             <img
+<<<<<<< HEAD
                               src={resolveImageUrl(editingCard.image)}
                               alt="Card Preview"
                               onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=800&auto=format&fit=crop';
                               }}
+=======
+                              src={editingCard.image}
+                              alt="Card Preview"
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
                               className="w-full h-full object-cover"
                             />
                             <button
@@ -1632,7 +1699,11 @@ export const CardManager: React.FC<CardManagerProps> = ({ token }) => {
                         {editingCard.image && (
                           <div
                             className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-multiply pointer-events-none"
+<<<<<<< HEAD
                             style={{ backgroundImage: `url(${resolveImageUrl(editingCard.image)})` }}
+=======
+                            style={{ backgroundImage: `url(${editingCard.image})` }}
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
                           />
                         )}
 

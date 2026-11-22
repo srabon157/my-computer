@@ -79,4 +79,8 @@ const siteSettingsSchema = new Schema<ISiteSettings>(
   { timestamps: true }
 );
 
+<<<<<<< HEAD
 export const SiteSettings = mongoose.models.SiteSettings || mongoose.model<ISiteSettings>('SiteSettings', siteSettingsSchema);
+=======
+export const SiteSettings = mongoose.model<ISiteSettings>('SiteSettings', siteSettingsSchema);
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed

@@ -21,6 +21,7 @@ export function apiUrl(endpoint: string): string {
  * - Keeps data URLs and external URLs (e.g. Unsplash, CDN) untouched
  * - Prefixes /uploads/... with API_BASE_URL when deployed separately
  */
+<<<<<<< HEAD
 export function resolveImageUrl(
   url?: string | null,
   fallback = 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=800&auto=format&fit=crop'
@@ -35,6 +36,17 @@ export function resolveImageUrl(
     return API_BASE_URL ? `${API_BASE_URL}${withLeadingSlash}` : withLeadingSlash;
   }
   return withLeadingSlash;
+=======
+export function resolveImageUrl(url?: string | null): string {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+    return url;
+  }
+  if (url.startsWith('/uploads/')) {
+    return API_BASE_URL ? `${API_BASE_URL}${url}` : url;
+  }
+  return url;
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 }
 
 /**
@@ -51,6 +63,7 @@ export async function apiFetch(input: string | URL | Request, init?: RequestInit
 }
 
 /**
+<<<<<<< HEAD
  * Safely parses JSON from a fetch Response without throwing SyntaxError.
  * Handles empty responses (0 bytes), HTML errors, and server disconnects gracefully.
  */
@@ -135,6 +148,12 @@ export function initApiInterceptor() {
 
   // 2. Fetch URL redirect for split deployments
   if (API_BASE_URL) {
+=======
+ * Automatically intercepts relative API fetches in the browser if VITE_API_URL is set
+ */
+export function initApiInterceptor() {
+  if (typeof window !== 'undefined' && API_BASE_URL) {
+>>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
     const originalFetch = window.fetch.bind(window);
     window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
       if (typeof input === 'string') {
