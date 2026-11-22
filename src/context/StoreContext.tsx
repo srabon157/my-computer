@@ -274,7 +274,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             isGaming: !!p.isGaming,
             isSmartHome: !!p.isSmartHome,
             isVisible: p.isVisible !== undefined ? !!p.isVisible : true,
-            images: Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.image || '/images/placeholder.webp'],
+            images: Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.image || '/images/placeholder.svg'],
             shortSpecs: Array.isArray(p.shortSpecs) ? p.shortSpecs : [],
             specifications: p.specifications || {},
             warranty: p.warranty || '1 Year Official Warranty',

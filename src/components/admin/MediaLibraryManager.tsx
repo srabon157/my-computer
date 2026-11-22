@@ -87,16 +87,10 @@ export const MediaLibraryManager: React.FC<MediaLibraryManagerProps> = ({ token 
         const formData = new FormData();
         formData.append('image', file);
 
-<<<<<<< HEAD
         const authToken = token || sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token');
         const res = await fetch('/api/upload', {
           method: 'POST',
           headers: { Authorization: `Bearer ${authToken || ''}` },
-=======
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
           body: formData,
         });
 

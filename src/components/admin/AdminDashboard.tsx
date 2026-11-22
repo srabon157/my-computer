@@ -136,15 +136,10 @@ export const CATEGORY_DEFINITIONS = [
 export const AdminDashboard: React.FC = () => {
   const { addToast, setCurrentView, refreshProducts: refreshStoreProducts } = useStore();
 
-<<<<<<< HEAD
   // Authentication State - Initialized from active session if present
   const [token, setToken] = useState<string | null>(() => {
     return typeof window !== 'undefined' ? (sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token')) : null;
   });
-=======
-  // Authentication State - Fresh authentication strictly required every time admin panel is entered.
-  const [token, setToken] = useState<string | null>(null);
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
   const [adminUser, setAdminUser] = useState<{ id?: string; email: string; name: string; username?: string; role?: string } | null>(null);
   const [loginIdentifier, setLoginIdentifier] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -237,7 +232,6 @@ export const AdminDashboard: React.FC = () => {
   const [deleteTargetProduct, setDeleteTargetProduct] = useState<any | null>(null);
   const [deletingProduct, setDeletingProduct] = useState(false);
 
-<<<<<<< HEAD
   // Verify existing session on initial load
   useEffect(() => {
     const existingToken = sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token');
@@ -245,21 +239,6 @@ export const AdminDashboard: React.FC = () => {
       setToken(existingToken);
     }
   }, [token]);
-=======
-  // Fresh authentication strictly required every time admin panel is opened. Never persist or auto-login.
-  useEffect(() => {
-    localStorage.removeItem('mc_admin_token');
-    sessionStorage.removeItem('mc_admin_token');
-    setToken(null);
-    setAdminUser(null);
-
-    return () => {
-      // Clear all tokens when leaving the admin panel
-      localStorage.removeItem('mc_admin_token');
-      sessionStorage.removeItem('mc_admin_token');
-    };
-  }, []);
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 
   /* ── 1. Check or Verify Token ─────────────────────────────────────────── */
   useEffect(() => {
@@ -308,16 +287,9 @@ export const AdminDashboard: React.FC = () => {
         return;
       }
 
-<<<<<<< HEAD
       // Save token in both sessionStorage and localStorage for seamless multi-tab management
       sessionStorage.setItem('mc_admin_token', data.token);
       localStorage.setItem('mc_admin_token', data.token);
-=======
-      // Retain token in sessionStorage strictly for active sub-modals during current session only
-      // Never save in localStorage so every admin visit requires username & password
-      sessionStorage.setItem('mc_admin_token', data.token);
-      localStorage.removeItem('mc_admin_token');
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       setToken(data.token);
       setAdminUser(data.admin);
       setSettingsForm(prev => ({

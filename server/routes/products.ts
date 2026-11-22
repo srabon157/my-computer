@@ -311,7 +311,6 @@ productsRouter.post('/', verifyAdminToken, async (req: Request, res: Response) =
         savedProduct = await newProduct.save();
       } catch (dbErr: any) {
         console.warn('[MongoDB Save Product Warning]:', dbErr.message);
-<<<<<<< HEAD
         // If duplicate productId or slug, update existing document
         if (dbErr.code === 11000) {
           try {
@@ -324,8 +323,6 @@ productsRouter.post('/', verifyAdminToken, async (req: Request, res: Response) =
             console.warn('[MongoDB Upsert Fallback Warning]:', e.message);
           }
         }
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       }
     }
 
@@ -369,7 +366,11 @@ productsRouter.put('/:id', verifyAdminToken, async (req: Request, res: Response)
       updates.availability = stStr;
       updates.stockStatus = stStr;
     }
-    if (body.image && (!body.images || body.images.length === 0)) {
+    if (body.images && Array.isArray(body.images) && body.images.length > 0) {
+      updates.images = body.images;
+      updates.image = body.image || body.images[0];
+    } else if (body.image) {
+      updates.image = body.image;
       updates.images = [body.image];
     }
 
@@ -381,15 +382,9 @@ productsRouter.put('/:id', verifyAdminToken, async (req: Request, res: Response)
     await connectDB();
     if (isDbConnected()) {
       updatedDoc = await Product.findOneAndUpdate(
-<<<<<<< HEAD
         { $or: [{ productId: id }, { id: id }, { slug: id }, { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }] },
         { $set: updates },
         { returnDocument: 'after', runValidators: false }
-=======
-        { $or: [{ productId: id }, { slug: id }, { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }] },
-        { $set: updates },
-        { returnDocument: 'after', runValidators: true }
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       );
     }
 
@@ -417,11 +412,7 @@ productsRouter.delete('/:id', verifyAdminToken, async (req: Request, res: Respon
     await connectDB();
     if (isDbConnected()) {
       await Product.findOneAndDelete({
-<<<<<<< HEAD
         $or: [{ productId: id }, { id: id }, { slug: id }, { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }],
-=======
-        $or: [{ productId: id }, { slug: id }, { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }],
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       });
     }
 

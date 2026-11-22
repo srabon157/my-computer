@@ -8,23 +8,15 @@ import { Category } from '../models/Category.ts';
 import { generateToken, verifyAdminToken, type AuthenticatedRequest } from '../middleware/auth.ts';
 import { getLocalOrders } from './orders.ts';
 import { getLocalCategories } from './categories.ts';
-<<<<<<< HEAD
 import { getLocalProducts, productsRouter } from './products.ts';
-=======
-import { getLocalProducts } from './products.ts';
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 import dotenv from 'dotenv';
 
 dotenv.config();
 
 export const adminRouter = Router();
 
-<<<<<<< HEAD
 // Mount productsRouter under /api/admin/products for unified admin product management
 adminRouter.use('/products', productsRouter);
-
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 /**
  * Helper to ensure a default admin exists in the database
  */
@@ -254,11 +246,7 @@ adminRouter.get('/me', verifyAdminToken, async (req: AuthenticatedRequest, res: 
 });
 
 // PUT /api/admin/credentials - Update admin username, email, and password
-<<<<<<< HEAD
 const handleUpdateAdminCredentials = async (req: AuthenticatedRequest, res: Response) => {
-=======
-adminRouter.put('/credentials', verifyAdminToken, async (req: AuthenticatedRequest, res: Response) => {
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
   try {
     const { username, name, email, currentPassword, newPassword } = req.body;
     await connectDB();
@@ -329,14 +317,10 @@ adminRouter.put('/credentials', verifyAdminToken, async (req: AuthenticatedReque
     console.error('[Admin Credentials Update Error]:', error);
     res.status(500).json({ success: false, error: error.message || 'Failed to update credentials' });
   }
-<<<<<<< HEAD
 };
 
 adminRouter.put('/credentials', verifyAdminToken, handleUpdateAdminCredentials);
 adminRouter.put('/settings', verifyAdminToken, handleUpdateAdminCredentials);
-=======
-});
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 
 // GET /api/admin/stats - Live metrics for Admin Dashboard Overview
 adminRouter.get('/stats', verifyAdminToken, async (_req: AuthenticatedRequest, res: Response) => {

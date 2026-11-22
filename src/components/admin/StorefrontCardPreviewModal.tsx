@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Smartphone, Monitor, ShieldCheck, ShoppingCart } from 'lucide-react';
-<<<<<<< HEAD
-import { resolveImageUrl } from '../../lib/api';
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 
 interface StorefrontCardPreviewModalProps {
   isOpen: boolean;
@@ -120,17 +117,12 @@ export const StorefrontCardPreviewModal: React.FC<StorefrontCardPreviewModalProp
               {/* Product Image */}
               <div className="w-full aspect-square bg-slate-50 rounded-xl overflow-hidden mb-4 flex items-center justify-center border border-slate-100 p-2">
                 <img
-<<<<<<< HEAD
                   src={resolveImageUrl(image)}
                   alt={product.name}
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src = 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?q=80&w=800&auto=format&fit=crop';
+                    e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
                   }}
-=======
-                  src={image}
-                  alt={product.name}
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
                   className="w-full h-full object-contain mix-blend-multiply"
                 />
               </div>

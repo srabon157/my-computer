@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../../context/StoreContext';
-<<<<<<< HEAD
-import { resolveImageUrl } from '../../lib/api';
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import {
   X,
   Upload,
@@ -156,7 +153,6 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
   const handleFileUpload = async (file: File) => {
     if (!file) return;
 
-<<<<<<< HEAD
     const isImage = (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|svg|avif|jfif|bmp)$/i.test(file.name);
     if (!isImage) {
       setErrorMessage('Invalid file type. Please upload an image file (JPG, PNG, WebP, etc.).');
@@ -165,15 +161,6 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
 
     if (file.size > 25 * 1024 * 1024) {
       setErrorMessage('File size exceeds 25MB limit. Please upload an optimized image.');
-=======
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'].includes(file.type)) {
-      setErrorMessage('Invalid file type. Please upload JPG, PNG, or WebP images.');
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      setErrorMessage('File size exceeds 10MB limit. Please upload an optimized image.');
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       return;
     }
 
@@ -184,11 +171,7 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
       const formData = new FormData();
       formData.append('image', file);
 
-<<<<<<< HEAD
       const token = sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token');
-=======
-      const token = localStorage.getItem('mc_admin_token') || sessionStorage.getItem('mc_admin_token');
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       const res = await fetch('/api/upload', {
         method: 'POST',
         headers: {
@@ -198,7 +181,6 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
       });
 
       const data = await res.json();
-<<<<<<< HEAD
       const chosenUrl = data.fileUrl || data.url || data.dataUri;
       if (res.ok && data.success && chosenUrl) {
         setForm(prev => {
@@ -206,24 +188,12 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
           return {
             ...prev,
             image: chosenUrl,
-=======
-      if (res.ok && data.success && data.url) {
-        setForm(prev => {
-          const updatedImages = [data.url, ...prev.images.filter(x => x !== data.url)];
-          return {
-            ...prev,
-            image: data.url,
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
             images: updatedImages,
           };
         });
         addToast('Image Uploaded', 'Product image uploaded and attached to card', 'success');
       } else {
-<<<<<<< HEAD
         setErrorMessage(data.error || 'Failed to upload image. Please check authentication.');
-=======
-        setErrorMessage(data.error || 'Failed to upload image');
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       }
     } catch (err: any) {
       console.error('[Upload Error]:', err);
@@ -332,11 +302,7 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
     setIsSubmitting(true);
 
     try {
-<<<<<<< HEAD
       const token = sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token');
-=======
-      const token = localStorage.getItem('mc_admin_token') || sessionStorage.getItem('mc_admin_token');
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       const isEdit = !!product;
       const targetId = isEdit ? (product.productId || product.id || product._id) : `prod-${Date.now()}`;
       const url = isEdit ? `/api/products/${targetId}` : '/api/products';
@@ -771,19 +737,15 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
                         form.image === imgUrl ? 'border-blue-600 ring-2 ring-blue-500/20' : 'border-slate-200'
                       }`}
                     >
-<<<<<<< HEAD
                       <img
                         src={resolveImageUrl(imgUrl)}
                         alt=""
                         onError={(e) => {
                           e.currentTarget.onerror = null;
-                          e.currentTarget.src = 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?q=80&w=800&auto=format&fit=crop';
+                          e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
                         }}
                         className="w-full h-full object-contain rounded-xl"
                       />
-=======
-                      <img src={imgUrl} alt="" className="w-full h-full object-contain rounded-xl" />
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 
                       {/* Select as Primary */}
                       {form.image !== imgUrl && (
@@ -1034,17 +996,12 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
               <div className="w-full max-w-xs bg-white rounded-2xl border border-slate-200 p-4 shadow-xl space-y-3">
                 <div className="relative aspect-[4/3] rounded-xl bg-slate-50 overflow-hidden p-2 flex items-center justify-center border border-slate-100">
                   <img
-<<<<<<< HEAD
                     src={resolveImageUrl(form.image || form.images[0])}
                     alt={form.name}
                     onError={(e) => {
                       e.currentTarget.onerror = null;
-                      e.currentTarget.src = 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=800&auto=format&fit=crop';
+                      e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
                     }}
-=======
-                    src={form.image || (form.images[0] || 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=800&auto=format&fit=crop')}
-                    alt={form.name}
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
                     className="w-full h-full object-contain"
                   />
                   {form.badge && (

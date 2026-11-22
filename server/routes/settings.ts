@@ -100,7 +100,6 @@ settingsRouter.get('/', async (_req: Request, res: Response) => {
 settingsRouter.put('/', verifyAdminToken, async (req: Request, res: Response) => {
   try {
     const updates = req.body || {};
-<<<<<<< HEAD
     await connectDB();
     let currentSettings: any = getLocalSettings();
     if (isDbConnected()) {
@@ -115,34 +114,19 @@ settingsRouter.put('/', verifyAdminToken, async (req: Request, res: Response) =>
       cardAppearance: { ...(currentSettings.cardAppearance || {}), ...(updates.cardAppearance || {}) },
       homepageSections: updates.homepageSections || currentSettings.homepageSections,
       footer: { ...(currentSettings.footer || {}), ...(updates.footer || {}) },
-=======
-    const local = getLocalSettings();
-    const merged = {
-      navbar: { ...local.navbar, ...(updates.navbar || {}) },
-      cardAppearance: { ...local.cardAppearance, ...(updates.cardAppearance || {}) },
-      homepageSections: updates.homepageSections || local.homepageSections,
-      footer: { ...local.footer, ...(updates.footer || {}) },
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       updatedAt: new Date(),
     };
 
     saveLocalSettings(merged);
 
-<<<<<<< HEAD
-=======
-    await connectDB();
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
+
     let savedDoc: any = merged;
     if (isDbConnected()) {
       try {
         savedDoc = await SiteSettings.findOneAndUpdate(
           {},
           { $set: merged },
-<<<<<<< HEAD
           { upsert: true, returnDocument: 'after', runValidators: false }
-=======
-          { upsert: true, returnDocument: 'after', runValidators: true }
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         );
       } catch (dbErr: any) {
         console.warn('[DB Settings Update Warning]:', dbErr.message);

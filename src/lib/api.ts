@@ -16,17 +16,19 @@ export function apiUrl(endpoint: string): string {
   return `${API_BASE_URL}${cleanEndpoint}`;
 }
 
+export const DEFAULT_PLACEHOLDER_IMAGE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Crect width='100%25' height='100%25' fill='%23f8fafc'/%3E%3Crect x='100' y='120' width='400' height='290' rx='20' fill='%23e2e8f0' stroke='%23cbd5e1' stroke-width='4'/%3E%3Crect x='120' y='140' width='360' height='250' rx='12' fill='%230f172a'/%3E%3Cpath d='M250 265 L350 265 M300 215 L300 315' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M230 410 L370 410 L390 470 L210 470 Z' fill='%23cbd5e1'/%3E%3Crect x='170' y='470' width='260' height='16' rx='8' fill='%2394a3b8'/%3E%3Ctext x='50%25' y='525' font-family='system-ui, sans-serif' font-size='22' font-weight='bold' fill='%231e293b' text-anchor='middle'%3EMy Computer BD%3C/text%3E%3Ctext x='50%25' y='555' font-family='system-ui, sans-serif' font-size='14' font-weight='500' fill='%2364748b' text-anchor='middle'%3E100%25 Genuine Technology%3C/text%3E%3C/svg%3E";
+
 /**
  * Resolves static or uploaded image URLs
  * - Keeps data URLs and external URLs (e.g. Unsplash, CDN) untouched
  * - Prefixes /uploads/... with API_BASE_URL when deployed separately
  */
-<<<<<<< HEAD
 export function resolveImageUrl(
   url?: string | null,
-  fallback = 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=800&auto=format&fit=crop'
+  fallback = DEFAULT_PLACEHOLDER_IMAGE
 ): string {
-  if (!url || typeof url !== 'string' || !url.trim()) return fallback;
+  if (!url || typeof url !== 'string' || !url.trim() || url === '/images/placeholder.webp') return fallback;
   const trimmed = url.trim();
   if (trimmed.startsWith('data:') || trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
     return trimmed;
@@ -36,17 +38,6 @@ export function resolveImageUrl(
     return API_BASE_URL ? `${API_BASE_URL}${withLeadingSlash}` : withLeadingSlash;
   }
   return withLeadingSlash;
-=======
-export function resolveImageUrl(url?: string | null): string {
-  if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
-    return url;
-  }
-  if (url.startsWith('/uploads/')) {
-    return API_BASE_URL ? `${API_BASE_URL}${url}` : url;
-  }
-  return url;
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 }
 
 /**
@@ -63,7 +54,6 @@ export async function apiFetch(input: string | URL | Request, init?: RequestInit
 }
 
 /**
-<<<<<<< HEAD
  * Safely parses JSON from a fetch Response without throwing SyntaxError.
  * Handles empty responses (0 bytes), HTML errors, and server disconnects gracefully.
  */
@@ -148,12 +138,6 @@ export function initApiInterceptor() {
 
   // 2. Fetch URL redirect for split deployments
   if (API_BASE_URL) {
-=======
- * Automatically intercepts relative API fetches in the browser if VITE_API_URL is set
- */
-export function initApiInterceptor() {
-  if (typeof window !== 'undefined' && API_BASE_URL) {
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
     const originalFetch = window.fetch.bind(window);
     window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
       if (typeof input === 'string') {

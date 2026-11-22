@@ -2,7 +2,6 @@ import { Router, type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
-<<<<<<< HEAD
 import mongoose from 'mongoose';
 import { verifyAdminToken } from '../middleware/auth.ts';
 import { connectDB, isDbConnected } from '../config/db.ts';
@@ -10,18 +9,10 @@ import { connectDB, isDbConnected } from '../config/db.ts';
 export const uploadRouter = Router();
 
 export const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
-=======
-import { verifyAdminToken } from '../middleware/auth.ts';
-
-export const uploadRouter = Router();
-
-const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-<<<<<<< HEAD
 async function saveMediaToDb(filename: string, mimetype: string, size: number, base64?: string) {
   try {
     await connectDB();
@@ -46,31 +37,22 @@ async function saveMediaToDb(filename: string, mimetype: string, size: number, b
     console.warn('[saveMediaToDb Notice]:', err.message);
   }
 }
-
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 // Multer Storage Configuration
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, UPLOADS_DIR);
   },
   filename: (_req, file, cb) => {
-<<<<<<< HEAD
     const originalExt = path.extname(file.originalname).toLowerCase();
     const cleanExt = ['.jpg', '.jpeg', '.png', '.webp', '.svg', '.gif', '.avif', '.jfif', '.bmp', '.ico'].includes(originalExt)
       ? originalExt
       : (file.mimetype === 'image/jpeg' ? '.jpg' : file.mimetype === 'image/webp' ? '.webp' : '.png');
-=======
-    const ext = path.extname(file.originalname).toLowerCase() || '.png';
-    const cleanExt = ['.jpg', '.jpeg', '.png', '.webp', '.svg', '.gif'].includes(ext) ? ext : '.png';
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
     const safeName = `mc-${Date.now()}-${Math.random().toString(36).substring(2, 8)}${cleanExt}`;
     cb(null, safeName);
   },
 });
 
 const fileFilter = (_req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
-<<<<<<< HEAD
   const mime = (file.mimetype || '').toLowerCase();
   const ext = path.extname(file.originalname).toLowerCase();
   const isImageMime = mime.startsWith('image/');
@@ -80,29 +62,17 @@ const fileFilter = (_req: any, file: Express.Multer.File, cb: multer.FileFilterC
     cb(null, true);
   } else {
     cb(new Error(`Invalid file type (${file.mimetype || 'unknown'}). Please upload an image file.`));
-=======
-  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/gif'];
-  if (allowed.includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(new Error('Invalid file type. Only JPG, PNG, WebP, GIF, and SVG are allowed.'));
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
   }
 };
 
 const upload = multer({
   storage,
-<<<<<<< HEAD
   limits: { fileSize: 25 * 1024 * 1024 }, // 25MB limit
-=======
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
   fileFilter,
 });
 
 /* ── POST /api/upload - Single/Multiple Image Upload (Admin protected) ── */
 uploadRouter.post('/', verifyAdminToken, (req: Request, res: Response) => {
-<<<<<<< HEAD
   // Check if payload is Base64 JSON (application/json)
   if (req.body && (req.body.base64Data || req.body.data || req.body.image)) {
     try {
@@ -140,44 +110,12 @@ uploadRouter.post('/', verifyAdminToken, (req: Request, res: Response) => {
           mimetype: mimeType,
         });
       }
-=======
-  // Check if payload is Base64 JSON
-  if (req.body && (req.body.base64Data || req.body.data)) {
-    try {
-      const raw = req.body.base64Data || req.body.data;
-      
-      let mimeType = 'image/webp';
-      let base64 = raw;
-      if (raw.includes(';base64,')) {
-        const parts = raw.split(';base64,');
-        mimeType = parts[0].replace('data:', '');
-        base64 = parts[1];
-      }
-
-      const ext = mimeType.includes('png') ? '.png' : mimeType.includes('jpeg') || mimeType.includes('jpg') ? '.jpg' : '.webp';
-      const cleanName = `mc-${Date.now()}-${Math.random().toString(36).substring(2, 8)}${ext}`;
-      const filePath = path.join(UPLOADS_DIR, cleanName);
-
-      const buffer = Buffer.from(base64, 'base64');
-      fs.writeFileSync(filePath, buffer);
-
-      const stats = fs.statSync(filePath);
-      return res.status(201).json({
-        success: true,
-        message: 'Image uploaded successfully',
-        url: `/uploads/${cleanName}`,
-        filename: cleanName,
-        size: stats.size,
-        mimetype: mimeType,
-      });
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
     } catch (err: any) {
       console.error('[Base64 Upload Error]:', err);
       return res.status(400).json({ success: false, error: err.message || 'Failed to process base64 upload' });
     }
   }
 
-<<<<<<< HEAD
   // Handle standard Multipart Form Upload (supports single or multiple files with any field name: image, file, media, etc.)
   upload.any()(req, res, async (err: any) => {
     if (err) {
@@ -296,33 +234,6 @@ export async function serveImageFile(req: Request, res: Response) {
 }
 
 uploadRouter.get('/file/:filename', serveImageFile);
-
-=======
-  // Handle standard Multipart Form Upload
-  const uploadSingle = upload.single('image');
-  uploadSingle(req, res, (err: any) => {
-    if (err) {
-      console.error('[Multer Upload Error]:', err);
-      return res.status(400).json({ success: false, error: err.message || 'Image upload failed' });
-    }
-
-    if (!req.file) {
-      return res.status(400).json({ success: false, error: 'No image file uploaded' });
-    }
-
-    const fileUrl = `/uploads/${req.file.filename}`;
-    return res.status(201).json({
-      success: true,
-      message: 'Image uploaded successfully',
-      url: fileUrl,
-      filename: req.file.filename,
-      size: req.file.size,
-      mimetype: req.file.mimetype,
-    });
-  });
-});
-
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 /* ── GET /api/media - List all uploaded media files in the library ── */
 uploadRouter.get('/media', async (_req: Request, res: Response) => {
   try {

@@ -4,7 +4,6 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
 function apiServerPlugin(): Plugin {
-<<<<<<< HEAD
   let cachedApp: any = null;
 
   return {
@@ -58,19 +57,6 @@ function apiServerPlugin(): Plugin {
                 error: err.message || 'Failed to initialize API server',
               }));
             }
-=======
-  return {
-    name: 'api-server-plugin',
-    configureServer(server) {
-      server.middlewares.use(async (req, res, next) => {
-        if (req.url && (req.url === '/api' || req.url.startsWith('/api/'))) {
-          try {
-            const { app } = await server.ssrLoadModule('/server/app.ts');
-            app(req, res, next);
-          } catch (err) {
-            console.error('[Vite API Middleware Error]:', err);
-            next(err);
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
           }
         } else {
           next();

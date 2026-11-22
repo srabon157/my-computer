@@ -1,9 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useStore } from '../../context/StoreContext';
-<<<<<<< HEAD
-import { resolveImageUrl } from '../../lib/api';
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import {
   Upload,
   Edit2,
@@ -62,14 +59,9 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
-<<<<<<< HEAD
     const authToken = token || sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token');
     if (!authToken) {
       addToast('Error', 'Admin authentication required. Please log in.', 'warning');
-=======
-    if (!token) {
-      addToast('Error', 'Admin authentication required', 'warning');
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       return;
     }
 
@@ -80,16 +72,11 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
 
       const uploadRes = await fetch('/api/upload', {
         method: 'POST',
-<<<<<<< HEAD
         headers: { Authorization: `Bearer ${authToken}` },
-=======
-        headers: { Authorization: `Bearer ${token}` },
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         body: formData,
       });
 
       const uploadData = await uploadRes.json();
-<<<<<<< HEAD
       if (!uploadRes.ok || !uploadData.success) {
         throw new Error(uploadData.error || 'Failed to upload image file');
       }
@@ -98,13 +85,6 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
       if (!uploadedUrl) {
         throw new Error('Image uploaded but server did not provide a valid URL');
       }
-=======
-      if (!uploadRes.ok || !uploadData.success || !uploadData.url) {
-        throw new Error(uploadData.error || 'Failed to upload image file');
-      }
-
-      const uploadedUrl = uploadData.url;
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 
       // Update product record in DB
       const currentImages = Array.isArray(product.images) ? [...product.images] : [];
@@ -114,11 +94,7 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-<<<<<<< HEAD
           Authorization: `Bearer ${authToken}`,
-=======
-          Authorization: `Bearer ${token}`,
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
         body: JSON.stringify({
           image: uploadedUrl,
@@ -128,20 +104,13 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
 
       const updateData = await updateRes.json();
       if (updateRes.ok && updateData.success) {
-<<<<<<< HEAD
         addToast('Image Replaced!', 'Product image updated and synced to database', 'success');
-=======
-        addToast('Image Replaced!', 'Product image updated and synced to database');
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         onUpdateSuccess();
       } else {
         throw new Error(updateData.error || 'Failed to update product image');
       }
     } catch (err: any) {
-<<<<<<< HEAD
       console.error('[ProductCardItem Image Upload Error]:', err);
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
       addToast('Upload Failed', err.message || 'Could not replace product image', 'warning');
     } finally {
       setUploadingImage(false);
@@ -151,12 +120,8 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
 
   // 2. Stock Status Toggle
   const handleToggleStock = async () => {
-<<<<<<< HEAD
     const authToken = token || sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token');
     if (!authToken) return;
-=======
-    if (!token) return;
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
     setUpdatingStock(true);
     const nextStatus = isInStock ? 'Out of Stock' : 'In Stock';
     const nextCount = isInStock ? 0 : 15;
@@ -166,11 +131,7 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-<<<<<<< HEAD
           Authorization: `Bearer ${authToken}`,
-=======
-          Authorization: `Bearer ${token}`,
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
         body: JSON.stringify({
           stockStatus: nextStatus,
@@ -196,12 +157,8 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
 
   // 3. Visibility Toggle
   const handleToggleVisibility = async () => {
-<<<<<<< HEAD
     const authToken = token || sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token');
     if (!authToken) return;
-=======
-    if (!token) return;
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
     setUpdatingVisibility(true);
     const nextVisibility = !isVisible;
 
@@ -210,11 +167,7 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-<<<<<<< HEAD
           Authorization: `Bearer ${authToken}`,
-=======
-          Authorization: `Bearer ${token}`,
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
         body: JSON.stringify({
           isVisible: nextVisibility,
@@ -246,12 +199,8 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
       return;
     }
 
-<<<<<<< HEAD
     const authToken = token || sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token');
     if (!authToken) return;
-=======
-    if (!token) return;
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
     setSavingPrice(true);
 
     try {
@@ -259,11 +208,7 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-<<<<<<< HEAD
           Authorization: `Bearer ${authToken}`,
-=======
-          Authorization: `Bearer ${token}`,
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
         },
         body: JSON.stringify({
           price: numericPrice,
@@ -361,17 +306,12 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
         {/* Product Image with Direct Hover Replace Button */}
         <div className="relative w-full aspect-square bg-slate-50 rounded-xl overflow-hidden mb-3.5 border border-slate-100 flex items-center justify-center p-2 group/img">
           <img
-<<<<<<< HEAD
             src={resolveImageUrl(image)}
             alt={product.name}
             onError={(e) => {
               e.currentTarget.onerror = null;
-              e.currentTarget.src = 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?q=80&w=800&auto=format&fit=crop';
+              e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
             }}
-=======
-            src={image}
-            alt={product.name}
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
             className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
           />
 

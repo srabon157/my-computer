@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { PRODUCTS } from '../../data/mockData';
 import { ProductCard } from '../shop/ProductCard';
-<<<<<<< HEAD
-import { resolveImageUrl } from '../../lib/api';
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import {
   Star,
   ShoppingCart,
@@ -110,17 +107,12 @@ export const ProductDetailPage: React.FC = () => {
         <div className="lg:col-span-5 space-y-4">
           <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-50 p-6 border border-slate-200 flex items-center justify-center relative group">
             <img
-<<<<<<< HEAD
               src={resolveImageUrl(images[selectedImg] || images[0])}
               alt={product.name}
               onError={(e) => {
                 e.currentTarget.onerror = null;
-                e.currentTarget.src = 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?q=80&w=800&auto=format&fit=crop';
+                e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
               }}
-=======
-              src={images[selectedImg] || images[0]}
-              alt={product.name}
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
               className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
             />
 
@@ -152,7 +144,6 @@ export const ProductDetailPage: React.FC = () => {
                   }`}
                   aria-label={`View thumbnail ${idx + 1}`}
                 >
-<<<<<<< HEAD
                   <img
                     src={resolveImageUrl(img)}
                     alt=""
@@ -162,9 +153,6 @@ export const ProductDetailPage: React.FC = () => {
                     }}
                     className="w-full h-full object-contain"
                   />
-=======
-                  <img src={img} alt="" className="w-full h-full object-contain" />
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
                 </button>
               ))}
             </div>

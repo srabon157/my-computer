@@ -1,9 +1,6 @@
 import React from 'react';
 import { useOptionalStore } from '../../context/StoreContext';
-<<<<<<< HEAD
 import { resolveImageUrl } from '../../lib/api';
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
 
 interface LogoProps {
   className?: string;
@@ -62,27 +59,19 @@ export const Logo: React.FC<LogoProps> = ({
   const { hClass, maxW } = sizeMap[size];
 
   if (customLogoUrl) {
-<<<<<<< HEAD
     const resolvedLogo = resolveImageUrl(customLogoUrl, variant === 'dark' ? '/logo-dark.png' : '/logo.png');
-=======
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
     return (
       <div
         className={`inline-flex items-center justify-center overflow-hidden select-none flex-shrink-0 ${className}`}
         style={{ isolation: 'isolate' }}
       >
         <img
-<<<<<<< HEAD
           src={resolvedLogo}
           alt="My Computer"
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = variant === 'dark' ? '/logo-dark.png' : '/logo.png';
           }}
-=======
-          src={customLogoUrl}
-          alt="My Computer"
->>>>>>> 4f31ded31068a308341f3bc100875c598f4a48ed
           className="w-auto object-contain transition-transform duration-200 hover:scale-105"
           style={{ height: `${customLogoHeight}px`, maxWidth: maxW }}
         />
