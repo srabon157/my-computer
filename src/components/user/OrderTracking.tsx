@@ -19,7 +19,8 @@ import {
 } from 'lucide-react';
 
 export const OrderTracking: React.FC = () => {
-  const { orders, activeTrackingId, setActiveTrackingId, fetchLiveOrder, language } = useStore();
+  const { orders, activeTrackingId, setActiveTrackingId, fetchLiveOrder, language, siteSettings } = useStore();
+  const hotline = siteSettings?.navbar?.hotline || siteSettings?.footer?.hotline || '+880 1400-523305';
   const [searchInput, setSearchInput] = useState(activeTrackingId || (orders[0]?.id || ''));
   const [currentOrder, setCurrentOrder] = useState<Order | null>(orders[0] || null);
   const [isSearching, setIsSearching] = useState(false);
@@ -312,7 +313,7 @@ export const OrderTracking: React.FC = () => {
                   অর্ডারটি বাতিল করা হয়েছে
                 </h4>
                 <p className="text-xs text-red-700 leading-relaxed">
-                  অ্যাডমিন ড্যাশবোর্ড থেকে এই অর্ডারটি বাতিল করা হয়েছে। স্টক সীমাবদ্ধতা বা গ্রাহক অনুরোধের কারণে এটি হতে পারে। যেকোনো সহায়তার জন্য আমাদের হটলাইনে (16789) যোগাযোগ করুন।
+                  অ্যাডমিন ড্যাশবোর্ড থেকে এই অর্ডারটি বাতিল করা হয়েছে। স্টক সীমাবদ্ধতা বা গ্রাহক অনুরোধের কারণে এটি হতে পারে। যেকোনো সহায়তার জন্য আমাদের হটলাইনে ({hotline}) যোগাযোগ করুন।
                 </p>
               </div>
             </div>

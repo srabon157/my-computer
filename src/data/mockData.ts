@@ -7253,14 +7253,34 @@ export const BLOG_POSTS: BlogPost[] = [
 
 export const STORE_LOCATIONS: StoreLocation[] = [
   {
+    id: 'store-satkhira',
+    name: 'My Computer - Satkhira Branch (সাতক্ষীরা শাখা)',
+    city: 'Satkhira',
+    address: 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে (Opposite of Narikel Tala Truck Stand, Satkhira)',
+    phone: '+880 1400-523305',
+    hours: '10:00 AM - 8:00 PM (প্রতিদিন খোলা)',
+    mapEmbedUrl: 'https://maps.google.com/maps?q=Satkhira+Bangladesh&t=&z=15&ie=UTF8&iwloc=&output=embed',
+    isHeadquarter: true
+  },
+  {
+    id: 'store-jashore',
+    name: 'My Computer - Jashore Branch (যশোর শাখা)',
+    city: 'Jashore',
+    address: 'যশোর জেস টাওয়ার লিফটের ৪ (JS Tower, 4th Floor / Lift-4, Jashore)',
+    phone: '+880 1400-523305',
+    hours: '10:00 AM - 8:00 PM (প্রতিদিন খোলা)',
+    mapEmbedUrl: 'https://maps.google.com/maps?q=Jess+Tower+Jashore&t=&z=15&ie=UTF8&iwloc=&output=embed',
+    isHeadquarter: false
+  },
+  {
     id: 'store-1',
-    name: 'My Computer - IDB Bhaban Branch (Headquarters)',
+    name: 'My Computer - IDB Bhaban Branch',
     city: 'Dhaka',
     address: 'Shop #304-308 (3rd Floor), BCS Computer City, IDB Bhaban, Agargaon, Dhaka-1207',
     phone: '+880 1711-000111 / 16789',
     hours: '10:00 AM - 8:00 PM (Weekly Off: Sunday)',
     mapEmbedUrl: 'https://maps.google.com/maps?q=IDB+Bhaban+Dhaka&t=&z=15&ie=UTF8&iwloc=&output=embed',
-    isHeadquarter: true
+    isHeadquarter: false
   },
   {
     id: 'store-2',

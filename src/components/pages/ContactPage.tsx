@@ -3,7 +3,10 @@ import { useStore } from '../../context/StoreContext';
 import { PhoneCall, Mail, MapPin, Send, MessageSquare, Clock } from 'lucide-react';
 
 export const ContactPage: React.FC = () => {
-  const { language, addToast } = useStore();
+  const { language, addToast, siteSettings } = useStore();
+  const footer = siteSettings?.footer || {};
+  const hotline = siteSettings?.navbar?.hotline || footer.hotline || '+880 1400-523305';
+  const email = footer.email || 'salesmycomputer2025@gmail.com';
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', subject: '', message: '' });
 
@@ -30,7 +33,9 @@ export const ContactPage: React.FC = () => {
           <PhoneCall className="w-5 h-5 animate-pulse" />
           <div>
             <span className="text-[10px] block uppercase opacity-80">Hotline Number</span>
-            <span className="text-base font-extrabold">16789 / +880 9678-000111</span>
+            <a href={`tel:${hotline.replace(/[^\d+]/g, '')}`} className="text-base font-extrabold hover:underline">
+              {hotline}
+            </a>
           </div>
         </div>
       </div>
@@ -40,23 +45,50 @@ export const ContactPage: React.FC = () => {
         <div className="space-y-4">
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-md space-y-4">
             <h3 className="font-extrabold text-base text-slate-900 border-b border-slate-200 pb-3">
-              Corporate Headquarters
+              Official Showrooms & Branches
             </h3>
 
-            <div className="space-y-3 text-xs text-slate-600">
-              <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-                <span>Shop #304-308 (3rd Floor), BCS Computer City, IDB Bhaban, Agargaon, Dhaka-1207</span>
+            <div className="space-y-3.5 text-xs text-slate-600">
+              <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-1">
+                <div className="flex items-center gap-2 font-bold text-slate-900">
+                  <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span>{footer.branch1Title || 'সাতক্ষীরা ব্রাঞ্চ'}</span>
+                </div>
+                <p className="text-[11px] text-slate-700 font-medium pl-6">
+                  {footer.branch1 || 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে'}
+                </p>
+                {footer.branch1Phone && (
+                  <p className="text-[11px] font-mono text-slate-500 pl-6">
+                    ফোন: <a href={`tel:${footer.branch1Phone.replace(/[^\d+]/g, '')}`} className="hover:text-blue-600">{footer.branch1Phone}</a>
+                  </p>
+                )}
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-1">
+                <div className="flex items-center gap-2 font-bold text-slate-900">
+                  <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{footer.branch2Title || 'যশোর ব্রাঞ্চ'}</span>
+                </div>
+                <p className="text-[11px] text-slate-700 font-medium pl-6">
+                  {footer.branch2 || 'যশোর জেস টাওয়ার লিফটের ৪'}
+                </p>
+                {footer.branch2Phone && (
+                  <p className="text-[11px] font-mono text-slate-500 pl-6">
+                    ফোন: <a href={`tel:${footer.branch2Phone.replace(/[^\d+]/g, '')}`} className="hover:text-emerald-600">{footer.branch2Phone}</a>
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3 pt-2">
                 <Mail className="w-5 h-5 text-orange-500 shrink-0" />
-                <span className="font-semibold text-slate-900">support@mycomputer.com.bd</span>
+                <a href={`mailto:${email}`} className="font-semibold text-slate-900 hover:text-blue-600">
+                  {email}
+                </a>
               </div>
 
               <div className="flex items-center gap-3">
                 <Clock className="w-5 h-5 text-emerald-500 shrink-0" />
-                <span>10:00 AM - 8:00 PM (Everyday except Sunday)</span>
+                <span>{footer.openingHours || '10:00 AM - 8:00 PM (Everyday)'}</span>
               </div>
             </div>
           </div>

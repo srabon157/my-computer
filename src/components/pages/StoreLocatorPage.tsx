@@ -7,7 +7,7 @@ export const StoreLocatorPage: React.FC = () => {
   const { language } = useStore();
   const [selectedCity, setSelectedCity] = useState<string>('All');
 
-  const cities = ['All', 'Dhaka', 'Chittagong', 'Sylhet'];
+  const cities = ['All', 'Satkhira', 'Jashore', 'Dhaka', 'Chittagong', 'Sylhet'];
   const filteredStores = STORE_LOCATIONS.filter(s => selectedCity === 'All' || s.city === selectedCity);
 
   return (
@@ -23,7 +23,7 @@ export const StoreLocatorPage: React.FC = () => {
             {language === 'EN' ? 'Store Locations & Support Centers' : 'আউটলেট ও সাপোর্ট সেন্টারের অবস্থান'}
           </h1>
           <p className="text-xs text-blue-200/80 mt-1">
-            Visit our physical showrooms in Dhaka, Chittagong & Sylhet for live demos & instant pickup
+            Visit our physical showrooms in Satkhira, Jashore, Dhaka & nationwide for live demos & instant pickup
           </p>
         </div>
 

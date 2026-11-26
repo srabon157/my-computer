@@ -78,7 +78,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           ? 'transform 0.08s ease-out, box-shadow 0.25s ease'
           : 'transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease',
       }}
-      className={`product-card group bg-white rounded-2xl border flex flex-col justify-between p-4 sm:p-5 relative cursor-pointer transition-all duration-300 ${
+      className={`product-card group bg-white rounded-2xl border flex flex-col justify-between p-3.5 sm:p-4 relative cursor-pointer transition-all duration-300 ${
         tilt.isHovered
           ? 'shadow-[0_20px_40px_-15px_rgba(15,23,42,0.12),0_0_15px_-3px_rgba(37,99,235,0.12)] border-blue-500/80'
           : 'border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:border-slate-300'
@@ -151,9 +151,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         )}
       </div>
 
-      {/* Product Image Section */}
+      {/* Product Image Section - Ultra-wide & Large Footprint */}
       <div
-        className="w-full aspect-[4/3] rounded-xl overflow-hidden mb-3 bg-slate-50/70 border border-slate-100 flex items-center justify-center p-3 relative group/img"
+        className="w-full aspect-square rounded-2xl overflow-hidden mb-3.5 bg-gradient-to-b from-slate-50/95 via-slate-50/40 to-white border border-slate-100 flex items-center justify-center p-1 sm:p-1.5 relative group/img"
         style={{
           transform: tilt.isHovered ? 'translateZ(20px)' : 'translateZ(0px)',
         }}
@@ -165,7 +165,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
           }}
-          className="w-full h-full object-contain transform group-hover/img:scale-105 transition-transform duration-500 ease-out"
+          className="w-full h-full object-contain transform group-hover/img:scale-106 transition-transform duration-500 ease-out select-none drop-shadow-xs max-h-full max-w-full p-0.5"
           loading="lazy"
         />
         {/* Subtle quick view hover indicator */}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { ASUS_MONITORS, type AsusMonitor } from '../../data/asusMonitorsData';
 import type { Product } from '../../types';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import {
   Monitor,
   ShoppingCart,
@@ -252,14 +253,14 @@ export const AsusMonitorPage: React.FC = () => {
                   </div>
 
                   {/* Clean Visual Stage for Monitor Image */}
-                  <div className="relative h-48 sm:h-52 w-full px-5 py-4 flex items-center justify-center bg-gradient-to-b from-slate-50/70 via-slate-50/30 to-white overflow-hidden group/img">
+                  <div className="relative h-52 sm:h-56 w-full px-2 py-2 flex items-center justify-center bg-gradient-to-b from-slate-50/70 via-slate-50/30 to-white overflow-hidden group/img">
                     <img
-                      src={m.image}
+                      src={resolveImageUrl(m.image)}
                       alt={m.name}
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?q=80&w=600&auto=format&fit=crop';
+                        (e.target as HTMLImageElement).src = DEFAULT_PLACEHOLDER_IMAGE;
                       }}
-                      className="max-h-full max-w-full object-contain filter drop-shadow-md group-hover:scale-108 transition-transform duration-500 ease-out"
+                      className="max-h-full max-w-full object-contain filter drop-shadow-md group-hover:scale-108 transition-transform duration-500 ease-out select-none"
                       loading="lazy"
                     />
 

@@ -1,6 +1,5 @@
 import React from 'react';
 import { useStore } from '../../context/StoreContext';
-import { STORE_LOCATIONS } from '../../data/mockData';
 import { Logo } from '../common/Logo';
 import { useStaggerReveal, useScrollReveal } from '../../hooks/useScrollReveal';
 import {
@@ -11,11 +10,13 @@ import {
   RotateCcw,
   CreditCard,
   Clock,
-  ChevronRight
+  ChevronRight,
+  MapPin,
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { setCurrentView, setFilters, getCardsBySection } = useStore();
+  const { setCurrentView, setFilters, getCardsBySection, siteSettings } = useStore();
+  const footer = siteSettings?.footer || {};
   const valueCards = getCardsBySection('value-proposition');
   const { containerRef: valueRef, inView: valueInView } = useStaggerReveal<HTMLDivElement>(4);
   const { ref: colRef, inView: colInView } = useScrollReveal<HTMLDivElement>();
@@ -111,21 +112,31 @@ export const Footer: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-800 font-medium leading-relaxed max-w-sm">
-              My Computer is Bangladesh’s premier technology destination. We deliver top-tier Smart Cameras, Enterprise Networking, Licensed Software, Servers, High-Speed Storage, Accessories, Gadgets &amp; Gaming Gear with unmatched official warranty support.
+              {footer.aboutText || 'My Computer is Bangladesh’s premier technology destination. We deliver top-tier Smart Cameras, Enterprise Networking, Licensed Software, Servers, High-Speed Storage, Accessories, Gadgets & Gaming Gear with unmatched official warranty support.'}
             </p>
 
             <div className="space-y-2 text-xs">
               <div className="flex items-center gap-2.5">
-                <PhoneCall className="w-4 h-4 text-blue-600" />
-                <span className="font-bold text-slate-950">Hotline: 16789 / +880 9678-000111</span>
+                <PhoneCall className="w-4 h-4 text-blue-600 shrink-0" />
+                <a
+                  href={`tel:${(footer.hotline || '+8801400523305').replace(/[^\d+]/g, '')}`}
+                  className="font-bold text-slate-950 hover:text-blue-600 transition-colors"
+                >
+                  Hotline: {footer.hotline || '+880 1400-523305'}
+                </a>
               </div>
               <div className="flex items-center gap-2.5 text-slate-700 font-medium">
-                <Mail className="w-4 h-4 text-slate-600" />
-                <span>support@mycomputer.com.bd</span>
+                <Mail className="w-4 h-4 text-slate-600 shrink-0" />
+                <a
+                  href={`mailto:${footer.email || 'salesmycomputer2025@gmail.com'}`}
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  {footer.email || 'salesmycomputer2025@gmail.com'}
+                </a>
               </div>
               <div className="flex items-center gap-2.5 text-slate-700 font-medium">
-                <Clock className="w-4 h-4 text-slate-600" />
-                <span>Everyday: 10:00 AM - 8:00 PM</span>
+                <Clock className="w-4 h-4 text-slate-600 shrink-0" />
+                <span>{footer.openingHours || 'প্রতিদিন: ১০:০০ AM - ৮:০০ PM'}</span>
               </div>
             </div>
           </div>
@@ -208,24 +219,56 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Column 4: Branches */}
+          {/* Column 4: Branches (সাতক্ষীরা ও যশোর ব্রাঞ্চসমূহ) */}
           <div className="space-y-3">
-            <h4 className="font-black text-slate-950 text-xs uppercase tracking-wider">
-              Showroom Hubs
-            </h4>
-            <div className="space-y-2.5 text-xs text-slate-800">
-              {STORE_LOCATIONS.slice(0, 3).map(store => (
-                <div key={store.id} className="border-b border-slate-200 pb-2">
-                  <p className="font-bold text-slate-950">{store.name}</p>
-                  <p className="text-[11px] text-slate-700 font-medium line-clamp-1">{store.address}</p>
+            <div className="flex items-center justify-between">
+              <h4 className="font-black text-slate-950 text-xs uppercase tracking-wider">
+                আমাদের আউটলেটসমূহ
+              </h4>
+              <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                ২টি অফিসিয়াল শাখা
+              </span>
+            </div>
+
+            <div className="space-y-3 text-xs text-slate-800">
+              {/* Branch 1: Satkhira */}
+              <div className="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 hover:border-blue-300 transition-all space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-slate-950">
+                  <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <span className="truncate">{footer.branch1Title || 'সাতক্ষীরা ব্রাঞ্চ'}</span>
                 </div>
-              ))}
+                <p className="text-[11px] text-slate-700 font-medium leading-relaxed pl-5">
+                  {footer.branch1 || 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে'}
+                </p>
+                {footer.branch1Phone && (
+                  <p className="text-[10px] font-mono font-semibold text-slate-500 pl-5">
+                    ফোন: <a href={`tel:${footer.branch1Phone.replace(/[^\d+]/g, '')}`} className="hover:text-blue-600">{footer.branch1Phone}</a>
+                  </p>
+                )}
+              </div>
+
+              {/* Branch 2: Jashore */}
+              <div className="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 hover:border-blue-300 transition-all space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-slate-950">
+                  <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span className="truncate">{footer.branch2Title || 'যশোর ব্রাঞ্চ'}</span>
+                </div>
+                <p className="text-[11px] text-slate-700 font-medium leading-relaxed pl-5">
+                  {footer.branch2 || 'যশোর জেস টাওয়ার লিফটের ৪'}
+                </p>
+                {footer.branch2Phone && (
+                  <p className="text-[10px] font-mono font-semibold text-slate-500 pl-5">
+                    ফোন: <a href={`tel:${footer.branch2Phone.replace(/[^\d+]/g, '')}`} className="hover:text-emerald-600">{footer.branch2Phone}</a>
+                  </p>
+                )}
+              </div>
+
               <button
                 onClick={() => setCurrentView('store-locator')}
-                className="text-blue-600 hover:text-blue-700 font-bold text-xs flex items-center gap-1 mt-1"
+                className="text-blue-600 hover:text-blue-700 font-bold text-xs flex items-center gap-1 pt-1 group"
               >
-                <span>View All 5 Locations</span>
-                <ChevronRight className="w-3 h-3" />
+                <span>ম্যাপ ও সম্পূর্ণ লোকেশন দেখুন</span>
+                <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </button>
             </div>
           </div>
@@ -239,14 +282,14 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="text-center sm:text-right font-medium">
-            <p className="font-bold text-slate-900">Trade License: TRAD/DNCC/024881/2023</p>
-            <p className="text-[11px] text-slate-500">Registered Enterprise Tax ID: 748192038102</p>
+            <p className="font-bold text-slate-900">Trade License: {footer.tradeLicense || 'TRAD/DNCC/024881/2023'}</p>
+            <p className="text-[11px] text-slate-500">Registered Enterprise Tax ID: {footer.taxId || '748192038102'}</p>
           </div>
         </div>
 
         {/* 4. Copyright & Legal */}
         <div className="pt-6 border-t border-slate-200 text-center text-xs text-slate-700 font-semibold flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} My Computer BD Ltd. All Rights Reserved.</p>
+          <p>{footer.copyrightText || footer.copyright || `© ${new Date().getFullYear()} My Computer BD Ltd. All Rights Reserved.`}</p>
           <div className="flex space-x-4">
             <a href="#privacy" className="hover:underline">Privacy Policy</a>
             <a href="#terms" className="hover:underline">Terms of Service</a>

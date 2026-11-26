@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
 import type { Product } from '../../types';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import {
   Monitor,
   ShoppingCart,
@@ -964,15 +965,15 @@ export const LgMonitorShowcase: React.FC = () => {
                 </div>
 
                 {/* ── Monitor Image ── */}
-                <div className="relative aspect-[4/3] flex items-center justify-center p-4 mx-4 mt-2">
-                  <div className="absolute inset-0 bg-gradient-to-b from-slate-50/50 to-slate-100/50 rounded-2xl" />
+                <div className="relative aspect-[16/11] flex items-center justify-center p-0.5 sm:p-1 mx-0.5 sm:mx-1 mt-1">
+                  <div className="absolute inset-0 bg-gradient-to-b from-slate-50/80 to-slate-100/40 rounded-2xl" />
                   <img
-                    src={monitor.image}
+                    src={resolveImageUrl(monitor.image)}
                     alt={`LG ${monitor.model}`}
-                    className="w-full h-full object-contain relative z-10 group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain relative z-10 group-hover:scale-105 transition-transform duration-500 drop-shadow-xs max-h-full max-w-full p-0.5"
                     loading="lazy"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?q=80&w=600&auto=format&fit=crop';
+                      (e.target as HTMLImageElement).src = DEFAULT_PLACEHOLDER_IMAGE;
                     }}
                   />
                   {/* Size pill on image */}

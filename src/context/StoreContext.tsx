@@ -318,10 +318,33 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Website Settings State
   const [siteSettings, setSiteSettings] = useState<any>({
-    navbar: { logoUrl: '', logoHeight: 42, brandName: 'MY COMPUTER', tagline: 'Leading Tech Retailer', hotline: '16789' },
-    cardAppearance: { imageRatio: '4/3', borderRadius: 'rounded-2xl', shadow: 'shadow-xs', hoverEffect: 'tilt', showSpecs: true, showWarrantyBadge: true },
+    navbar: { logoUrl: '/images/logo.png', logoHeight: 42, brandName: 'MY COMPUTER', tagline: 'Leading Technology Retailer & System Integrator', hotline: '+8801400523305' },
+    cardAppearance: { imageRatio: '1/1', borderRadius: 'rounded-2xl', shadow: 'shadow-xs', hoverEffect: 'lift', showSpecs: true, showWarrantyBadge: true },
     homepageSections: [],
-    footer: { aboutText: '', hotline: '16789 / +880 9678-000111', email: 'support@mycomputer.com.bd', showAcceptedPayments: false }
+    footer: {
+      aboutText: 'My Computer is Bangladesh’s premier technology destination. We deliver top-tier Smart Cameras, Enterprise Networking, Licensed Software, Servers, High-Speed Storage, Accessories, Gadgets & Gaming Gear with unmatched official warranty support.',
+      hotline: '+8801400523305',
+      email: 'salesmycomputer2025@gmail.com',
+      openingHours: 'প্রতিদিন: সকাল ১০:০০ - রাত ৮:০০',
+      branch1Title: 'সাতক্ষীরা ব্রাঞ্চ',
+      branch1: 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে',
+      branch1Phone: '+880 1400-523305',
+      branch2Title: 'যশোর ব্রাঞ্চ',
+      branch2: 'যশোর জেস টাওয়ার লিফটের ৪',
+      branch2Phone: '+880 1400-523305',
+      storeAddress: 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে | যশোর জেস টাওয়ার লিফটের ৪',
+      showAcceptedPayments: false,
+      tradeLicense: 'TRAD/DNCC/024881/2023',
+      taxId: '748192038102',
+      copyright: 'My Computer BD Ltd. All Rights Reserved.',
+      copyrightText: '© 2026 My Computer BD Ltd. All Rights Reserved.',
+      socialLinks: {
+        facebook: 'https://facebook.com',
+        youtube: 'https://youtube.com',
+        instagram: '',
+        whatsapp: '+8801400523305',
+      },
+    }
   });
 
   const refreshSettings = useCallback(async () => {

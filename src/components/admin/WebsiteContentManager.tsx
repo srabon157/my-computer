@@ -61,13 +61,22 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
 
   const [footerForm, setFooterForm] = useState({
     aboutText: siteSettings?.footer?.aboutText || 'MY COMPUTER is Bangladesh’s premier technology retailer providing authentic components, cameras, enterprise servers, high-speed networking, and computing hardware with official manufacturer warranty.',
-    storeAddress: siteSettings?.footer?.storeAddress || 'Multiplan Center, Level 4, Shop 420-422, New Elephant Road, Dhaka-1205, Bangladesh',
-    hotline: siteSettings?.footer?.hotline || '+880 1711-000000',
-    email: siteSettings?.footer?.email || 'support@mycomputer.com.bd',
-    tradeLicense: siteSettings?.footer?.tradeLicense || 'TRAD/DSCC/012948/2022',
-    copyrightText: siteSettings?.footer?.copyrightText || '© 2026 MY COMPUTER Ltd. All Rights Reserved.',
+    storeAddress: siteSettings?.footer?.storeAddress || 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে | যশোর জেস টাওয়ার লিফটের ৪',
+    hotline: siteSettings?.footer?.hotline || '+8801400523305',
+    email: siteSettings?.footer?.email || 'salesmycomputer2025@gmail.com',
+    openingHours: siteSettings?.footer?.openingHours || 'প্রতিদিন: সকাল ১০:০০ - রাত ৮:০০',
+    branch1Title: siteSettings?.footer?.branch1Title || 'সাতক্ষীরা ব্রাঞ্চ',
+    branch1: siteSettings?.footer?.branch1 || 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে',
+    branch1Phone: siteSettings?.footer?.branch1Phone || '+880 1400-523305',
+    branch2Title: siteSettings?.footer?.branch2Title || 'যশোর ব্রাঞ্চ',
+    branch2: siteSettings?.footer?.branch2 || 'যশোর জেস টাওয়ার লিফটের ৪',
+    branch2Phone: siteSettings?.footer?.branch2Phone || '+880 1400-523305',
+    tradeLicense: siteSettings?.footer?.tradeLicense || 'TRAD/DNCC/024881/2023',
+    taxId: siteSettings?.footer?.taxId || '748192038102',
+    copyrightText: siteSettings?.footer?.copyrightText || siteSettings?.footer?.copyright || '© 2026 My Computer BD Ltd. All Rights Reserved.',
     socialFacebook: siteSettings?.footer?.socialLinks?.facebook || 'https://facebook.com',
     socialYoutube: siteSettings?.footer?.socialLinks?.youtube || 'https://youtube.com',
+    socialWhatsapp: siteSettings?.footer?.socialLinks?.whatsapp || '+8801400523305',
   });
 
   const [appearanceForm, setAppearanceForm] = useState({
@@ -111,13 +120,22 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
       if (siteSettings.footer) {
         setFooterForm({
           aboutText: siteSettings.footer.aboutText || 'MY COMPUTER is Bangladesh’s premier technology retailer providing authentic components, cameras, enterprise servers, high-speed networking, and computing hardware with official manufacturer warranty.',
-          storeAddress: siteSettings.footer.storeAddress || 'Multiplan Center, Level 4, Shop 420-422, New Elephant Road, Dhaka-1205, Bangladesh',
-          hotline: siteSettings.footer.hotline || '+880 1711-000000',
-          email: siteSettings.footer.email || 'support@mycomputer.com.bd',
-          tradeLicense: siteSettings.footer.tradeLicense || 'TRAD/DSCC/012948/2022',
-          copyrightText: siteSettings.footer.copyrightText || '© 2026 MY COMPUTER Ltd. All Rights Reserved.',
+          storeAddress: siteSettings.footer.storeAddress || 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে | যশোর জেস টাওয়ার লিফটের ৪',
+          hotline: siteSettings.footer.hotline || '+8801400523305',
+          email: siteSettings.footer.email || 'salesmycomputer2025@gmail.com',
+          openingHours: siteSettings.footer.openingHours || 'প্রতিদিন: সকাল ১০:০০ - রাত ৮:০০',
+          branch1Title: siteSettings.footer.branch1Title || 'সাতক্ষীরা ব্রাঞ্চ',
+          branch1: siteSettings.footer.branch1 || 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে',
+          branch1Phone: siteSettings.footer.branch1Phone || '+880 1400-523305',
+          branch2Title: siteSettings.footer.branch2Title || 'যশোর ব্রাঞ্চ',
+          branch2: siteSettings.footer.branch2 || 'যশোর জেস টাওয়ার লিফটের ৪',
+          branch2Phone: siteSettings.footer.branch2Phone || '+880 1400-523305',
+          tradeLicense: siteSettings.footer.tradeLicense || 'TRAD/DNCC/024881/2023',
+          taxId: siteSettings.footer.taxId || '748192038102',
+          copyrightText: siteSettings.footer.copyrightText || siteSettings.footer.copyright || '© 2026 My Computer BD Ltd. All Rights Reserved.',
           socialFacebook: siteSettings.footer.socialLinks?.facebook || 'https://facebook.com',
           socialYoutube: siteSettings.footer.socialLinks?.youtube || 'https://youtube.com',
+          socialWhatsapp: siteSettings.footer.socialLinks?.whatsapp || '+8801400523305',
         });
       }
       if (siteSettings.cardAppearance) {
@@ -176,14 +194,24 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
         homepage: homepageForm,
         footer: {
           aboutText: footerForm.aboutText,
-          storeAddress: footerForm.storeAddress,
+          storeAddress: `${footerForm.branch1} | ${footerForm.branch2}`,
           hotline: footerForm.hotline,
           email: footerForm.email,
+          openingHours: footerForm.openingHours,
+          branch1Title: footerForm.branch1Title,
+          branch1: footerForm.branch1,
+          branch1Phone: footerForm.branch1Phone,
+          branch2Title: footerForm.branch2Title,
+          branch2: footerForm.branch2,
+          branch2Phone: footerForm.branch2Phone,
           tradeLicense: footerForm.tradeLicense,
+          taxId: footerForm.taxId,
           copyrightText: footerForm.copyrightText,
+          copyright: footerForm.copyrightText,
           socialLinks: {
             facebook: footerForm.socialFacebook,
             youtube: footerForm.socialYoutube,
+            whatsapp: footerForm.socialWhatsapp,
           },
         },
         cardAppearance: appearanceForm,
@@ -637,116 +665,282 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
         </div>
       )}
 
-      {/* TAB 3: FOOTER DETAILS */}
+      {/* TAB 3: FOOTER DETAILS & BRANCHES */}
       {subTab === 'footer' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-2">
             <div>
-              <h3 className="font-bold text-slate-900 text-sm">Footer Content & Official Info</h3>
-              <p className="text-xs text-slate-500">Physical address, hotline, trade license, and corporate bio</p>
+              <h3 className="font-bold text-slate-900 text-sm">ফুটার কনটেন্ট ও ব্রাঞ্চ ঠিকানা ম্যানেজমেন্ট (Footer & Branch Settings)</h3>
+              <p className="text-xs text-slate-500">এখানে এডিট করা ব্রাঞ্চ ১ ও ব্রাঞ্চ ২ এর ঠিকানা সরাসরি ওয়েবসাইটের ফুটারে লাইভ আপডেট হবে।</p>
             </div>
-            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/60">
-              Payment badges line permanently removed from footer
+            <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200/60 self-start sm:self-auto">
+              Live Storefront Sync
             </span>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-6">
+            {/* General Bio */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                About / Company Description
+                কোম্পানি পরিচিতি / Company Description
               </label>
               <textarea
                 rows={3}
                 value={footerForm.aboutText}
                 onChange={e => setFooterForm(prev => ({ ...prev, aboutText: e.target.value }))}
                 className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 leading-relaxed"
+                placeholder="My Computer is Bangladesh’s premier technology destination..."
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Hotline & Contact Info */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Store Physical Address
-                </label>
-                <input
-                  type="text"
-                  value={footerForm.storeAddress}
-                  onChange={e => setFooterForm(prev => ({ ...prev, storeAddress: e.target.value }))}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Hotline / Phone
+                  হটলাইন নম্বর / Hotline Phone
                 </label>
                 <input
                   type="text"
                   value={footerForm.hotline}
                   onChange={e => setFooterForm(prev => ({ ...prev, hotline: e.target.value }))}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 font-mono"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 font-mono font-bold"
+                  placeholder="+880 1400-523305"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Support Email
+                  সাপোর্ট ইমেইল / Support Email
                 </label>
                 <input
                   type="email"
                   value={footerForm.email}
                   onChange={e => setFooterForm(prev => ({ ...prev, email: e.target.value }))}
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 font-mono"
+                  placeholder="salesmycomputer2025@gmail.com"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Government Trade License Number
+                  কাজের সময় / Working Hours
+                </label>
+                <input
+                  type="text"
+                  value={footerForm.openingHours}
+                  onChange={e => setFooterForm(prev => ({ ...prev, openingHours: e.target.value }))}
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500"
+                  placeholder="প্রতিদিন: সকাল ১০:০০ - রাত ৮:০০"
+                />
+              </div>
+            </div>
+
+            {/* BRANCH 1: SATKHIRA (সাতক্ষীরা ব্রাঞ্চ) */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-50/60 via-indigo-50/30 to-white border border-blue-200/80 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                  <h4 className="font-extrabold text-xs sm:text-sm text-slate-900">
+                    ব্রাঞ্চ ১ (Branch 1 - সাতক্ষীরা ব্রাঞ্চ)
+                  </h4>
+                </div>
+                <span className="text-[10px] font-extrabold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">
+                  সাতক্ষীরা শাখা
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    ব্রাঞ্চ ১ নাম / শিরোনাম
+                  </label>
+                  <input
+                    type="text"
+                    value={footerForm.branch1Title}
+                    onChange={e => setFooterForm(prev => ({ ...prev, branch1Title: e.target.value }))}
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 bg-white font-semibold"
+                    placeholder="সাতক্ষীরা ব্রাঞ্চ"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    ব্রাঞ্চ ১ সম্পূর্ণ ঠিকানা (লাইভ ফুটারে প্রদর্শিত হবে)
+                  </label>
+                  <input
+                    type="text"
+                    value={footerForm.branch1}
+                    onChange={e => setFooterForm(prev => ({ ...prev, branch1: e.target.value }))}
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-blue-300 focus:outline-hidden focus:border-blue-600 bg-white font-medium text-slate-900"
+                    placeholder="সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    ব্রাঞ্চ ১ ফোন নম্বর (ঐচ্ছিক)
+                  </label>
+                  <input
+                    type="text"
+                    value={footerForm.branch1Phone}
+                    onChange={e => setFooterForm(prev => ({ ...prev, branch1Phone: e.target.value }))}
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 bg-white font-mono"
+                    placeholder="+880 1400-523305"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* BRANCH 2: JASHORE (যশোর ব্রাঞ্চ) */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50/60 via-teal-50/30 to-white border border-emerald-200/80 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                  <h4 className="font-extrabold text-xs sm:text-sm text-slate-900">
+                    ব্রাঞ্চ ২ (Branch 2 - যশোর ব্রাঞ্চ)
+                  </h4>
+                </div>
+                <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
+                  যশোর শাখা
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    ব্রাঞ্চ ২ নাম / শিরোনাম
+                  </label>
+                  <input
+                    type="text"
+                    value={footerForm.branch2Title}
+                    onChange={e => setFooterForm(prev => ({ ...prev, branch2Title: e.target.value }))}
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 bg-white font-semibold"
+                    placeholder="যশোর ব্রাঞ্চ"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    ব্রাঞ্চ ২ সম্পূর্ণ ঠিকানা (লাইভ ফুটারে প্রদর্শিত হবে)
+                  </label>
+                  <input
+                    type="text"
+                    value={footerForm.branch2}
+                    onChange={e => setFooterForm(prev => ({ ...prev, branch2: e.target.value }))}
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-emerald-300 focus:outline-hidden focus:border-emerald-600 bg-white font-medium text-slate-900"
+                    placeholder="যশোর জেস টাওয়ার লিফটের ৪"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    ব্রাঞ্চ ২ ফোন নম্বর (ঐচ্ছিক)
+                  </label>
+                  <input
+                    type="text"
+                    value={footerForm.branch2Phone}
+                    onChange={e => setFooterForm(prev => ({ ...prev, branch2Phone: e.target.value }))}
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 bg-white font-mono"
+                    placeholder="+880 1400-523305"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Legal & Socials */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-2">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  ট্রেড লাইসেন্স নম্বর (Trade License)
                 </label>
                 <input
                   type="text"
                   value={footerForm.tradeLicense}
                   onChange={e => setFooterForm(prev => ({ ...prev, tradeLicense: e.target.value }))}
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 font-mono font-bold"
+                  placeholder="TRAD/DNCC/024881/2023"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Copyright Text
+                  ট্যাক্স / ই-টিআইএন নম্বর (Tax ID)
+                </label>
+                <input
+                  type="text"
+                  value={footerForm.taxId}
+                  onChange={e => setFooterForm(prev => ({ ...prev, taxId: e.target.value }))}
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 font-mono font-bold"
+                  placeholder="748192038102"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  কপিরাইট লেখা (Copyright Text)
                 </label>
                 <input
                   type="text"
                   value={footerForm.copyrightText}
                   onChange={e => setFooterForm(prev => ({ ...prev, copyrightText: e.target.value }))}
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500"
+                  placeholder="© 2026 My Computer BD Ltd. All Rights Reserved."
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Facebook Page Link
+                  ফেসবুক পেজ লিংক (Facebook Page)
                 </label>
                 <input
                   type="text"
                   value={footerForm.socialFacebook}
                   onChange={e => setFooterForm(prev => ({ ...prev, socialFacebook: e.target.value }))}
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500"
+                  placeholder="https://facebook.com/..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  ইউটিউব চ্যানেল লিংক (YouTube Link)
+                </label>
+                <input
+                  type="text"
+                  value={footerForm.socialYoutube}
+                  onChange={e => setFooterForm(prev => ({ ...prev, socialYoutube: e.target.value }))}
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500"
+                  placeholder="https://youtube.com/..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  হোয়াটসঅ্যাপ সাপোর্ট নম্বর (WhatsApp Number)
+                </label>
+                <input
+                  type="text"
+                  value={footerForm.socialWhatsapp}
+                  onChange={e => setFooterForm(prev => ({ ...prev, socialWhatsapp: e.target.value }))}
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500 font-mono"
+                  placeholder="+880 1400-523305"
                 />
               </div>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span className="text-[11px] text-slate-500 font-medium">
+              সেভ করার সাথে সাথে ব্রাউজারের ক্যাশ ছাড়াই লাইভ ফুটারে আপডেট হয়ে যাবে।
+            </span>
             <button
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
+              className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-md transition-all"
             >
-              <Save className="w-3.5 h-3.5" />
-              <span>Save Footer Details</span>
+              <Save className="w-4 h-4" />
+              <span>{saving ? 'সংরক্ষণ করা হচ্ছে...' : 'ফুটার ও ব্রাঞ্চ তথ্য সেভ করুন'}</span>
             </button>
           </div>
         </div>

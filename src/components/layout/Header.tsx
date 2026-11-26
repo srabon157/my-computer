@@ -45,8 +45,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
     compareList,
     setFilters,
     products,
-    openProductDetail
+    openProductDetail,
+    siteSettings
   } = useStore();
+
+  const hotlineDisplay = siteSettings?.navbar?.hotline || siteSettings?.footer?.hotline || '+880 1400-523305';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
@@ -188,7 +191,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-1.5 text-slate-200 font-semibold">
               <PhoneCall className="w-3.5 h-3.5 text-blue-400" />
-              <span>Customer Care: <strong className="text-white">16789</strong> (10:00 AM – 8:00 PM)</span>
+              <a href={`tel:${hotlineDisplay.replace(/[^\d+]/g, '')}`} className="hover:text-blue-300">
+                Customer Care: <strong className="text-white">{hotlineDisplay}</strong> (10:00 AM – 8:00 PM)
+              </a>
             </div>
             <div className="hidden md:flex items-center gap-1.5 text-slate-300">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -602,9 +607,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
             <div className="pt-4 border-t border-slate-200 text-xs text-slate-500 space-y-2">
               <div className="flex items-center gap-2">
                 <PhoneCall className="w-4 h-4 text-blue-600" />
-                <span className="font-bold text-slate-800">Hotline: 16789</span>
+                <a href={`tel:${hotlineDisplay.replace(/[^\d+]/g, '')}`} className="font-bold text-slate-800 hover:text-blue-600">
+                  Hotline: {hotlineDisplay}
+                </a>
               </div>
-              <p>IDB Bhaban &amp; Multiplan Center, Dhaka</p>
+              <p className="text-[11px] text-slate-600 font-medium">
+                শাখা ১: {siteSettings?.footer?.branch1 || 'সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে'}
+              </p>
+              <p className="text-[11px] text-slate-600 font-medium">
+                শাখা ২: {siteSettings?.footer?.branch2 || 'যশোর জেস টাওয়ার লিফটের ৪'}
+              </p>
             </div>
           </div>
 

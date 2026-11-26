@@ -115,7 +115,7 @@ export const StorefrontCardPreviewModal: React.FC<StorefrontCardPreviewModalProp
               </div>
 
               {/* Product Image */}
-              <div className="w-full aspect-square bg-slate-50 rounded-xl overflow-hidden mb-4 flex items-center justify-center border border-slate-100 p-2">
+              <div className="w-full aspect-square bg-gradient-to-b from-slate-50/95 via-slate-50/40 to-white rounded-2xl overflow-hidden mb-4 flex items-center justify-center border border-slate-100 p-1 sm:p-1.5">
                 <img
                   src={resolveImageUrl(image)}
                   alt={product.name}
@@ -123,7 +123,7 @@ export const StorefrontCardPreviewModal: React.FC<StorefrontCardPreviewModalProp
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
                   }}
-                  className="w-full h-full object-contain mix-blend-multiply"
+                  className="w-full h-full object-contain drop-shadow-xs max-h-full max-w-full p-0.5"
                 />
               </div>
 
