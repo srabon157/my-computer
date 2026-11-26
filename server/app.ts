@@ -9,6 +9,7 @@ import { authRouter } from './routes/auth.ts';
 import { seedRouter } from './routes/seed.ts';
 import { cardsRouter } from './routes/cards.ts';
 import { uploadRouter, serveImageFile } from './routes/upload.ts';
+import { paymentMethodsRouter } from './routes/paymentMethods.ts';
 import { settingsRouter } from './routes/settings.ts';
 import { isDbConnected } from './config/db.ts';
 
@@ -66,6 +67,7 @@ app.use('/api/cards', cardsRouter);
 app.use('/api/upload', uploadRouter);
 app.use('/api', uploadRouter); // for /api/media
 app.use('/api/settings', settingsRouter);
+app.use('/api/payment-methods', paymentMethodsRouter);
 app.use('/api', seedRouter);
 
 // Catch-all 404 for all /api requests - GUARANTEED VALID JSON (prevents HTML/empty body crashes)

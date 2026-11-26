@@ -213,6 +213,7 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
         body: JSON.stringify({
           price: numericPrice,
           regularPrice: numericPrice,
+          salePrice: numericPrice,
           discountPrice: numericPrice,
         }),
       });

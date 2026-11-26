@@ -8,6 +8,7 @@ import { MediaLibraryManager } from './MediaLibraryManager';
 import { CardManager } from './CardManager';
 import { StorefrontCardPreviewModal } from './StorefrontCardPreviewModal';
 import { ProductEditorModal } from './ProductEditorModal';
+import { PaymentSettings } from './PaymentSettings';
 import {
   LayoutDashboard,
   LayoutGrid,
@@ -53,7 +54,8 @@ import {
   ArrowRight,
   Store,
   Key,
-  Sparkles
+  Sparkles,
+  CreditCard
 } from 'lucide-react';
 
 interface OrderItem {
@@ -321,7 +323,7 @@ export const AdminDashboard: React.FC = () => {
   const fetchProducts = useCallback(async () => {
     setProductsLoading(true);
     try {
-      const res = await fetch('/api/products?limit=300');
+      const res = await fetch('/api/products?limit=300&all=true');
       const data = await res.json();
       if (data.success && Array.isArray(data.products)) {
         setProducts(data.products);
@@ -474,6 +476,7 @@ export const AdminDashboard: React.FC = () => {
         addToast('Card Duplicated!', `Created copy of "${prod.name}" in database`);
         fetchProducts();
         fetchStats();
+        refreshStoreProducts();
       } else {
         throw new Error(data.error || 'Failed to duplicate product');
       }
@@ -499,6 +502,7 @@ export const AdminDashboard: React.FC = () => {
         setProducts(prev => prev.filter(p => (p._id || p.id || p.productId) !== prodId));
         setDeleteTargetProduct(null);
         fetchStats();
+        refreshStoreProducts();
       } else {
         throw new Error(data.error || 'Failed to delete product');
       }
@@ -1345,6 +1349,19 @@ export const AdminDashboard: React.FC = () => {
 
                 <button
                   type="button"
+                  onClick={() => setActiveTab('payment-settings')}
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-all cursor-pointer ${
+                    activeTab === 'payment-settings'
+                      ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-600/30'
+                      : 'hover:bg-slate-800/80 text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <CreditCard className="w-4 h-4 shrink-0" />
+                  <span>Payment Settings</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setActiveTab('settings')}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-all cursor-pointer ${
                     activeTab === 'settings'
@@ -1423,6 +1440,7 @@ export const AdminDashboard: React.FC = () => {
                 {activeTab === 'inventory' && 'Inventory & Stock Monitor'}
                 {activeTab === 'media-library' && 'Media & Asset Library'}
                 {activeTab === 'users' && 'Registered Users Directory'}
+                {activeTab === 'payment-settings' && 'Payment Settings'}
                 {activeTab === 'settings' && 'Store & Security Settings'}
               </h1>
             </div>
@@ -1765,7 +1783,10 @@ export const AdminDashboard: React.FC = () => {
                           onDuplicate={handleDuplicateProduct}
                           onDelete={setDeleteTargetProduct}
                           onPreview={handleOpenPreviewProduct}
-                          onUpdateSuccess={fetchProducts}
+                          onUpdateSuccess={() => {
+                            fetchProducts();
+                            refreshStoreProducts();
+                          }}
                         />
                       ))}
                     </div>
@@ -2010,7 +2031,10 @@ export const AdminDashboard: React.FC = () => {
                     onDuplicateProduct={handleDuplicateProduct}
                     onDeleteProduct={setDeleteTargetProduct}
                     onPreviewProduct={handleOpenPreviewProduct}
-                    onRefresh={fetchProducts}
+                    onRefresh={() => {
+                      fetchProducts();
+                      refreshStoreProducts();
+                    }}
                   />
                 );
               })()}
@@ -2432,6 +2456,9 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* PAYMENT SETTINGS */}
+              {activeTab === 'payment-settings' && <PaymentSettings />}
 
               {/* VIEW 14: STORE SETTINGS & DB SYNC */}
               {activeTab === 'settings' && (

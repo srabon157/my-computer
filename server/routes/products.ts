@@ -350,6 +350,10 @@ productsRouter.put('/:id', verifyAdminToken, async (req: Request, res: Response)
       const p = Number(body.regularPrice !== undefined ? body.regularPrice : body.price);
       updates.price = p;
       updates.regularPrice = p;
+      if (body.salePrice === undefined && body.discountPrice === undefined) {
+        updates.salePrice = p;
+        updates.discountPrice = p;
+      }
     }
     if (body.salePrice !== undefined || body.discountPrice !== undefined) {
       const sp = Number(body.discountPrice !== undefined ? body.discountPrice : body.salePrice);
@@ -381,11 +385,19 @@ productsRouter.put('/:id', verifyAdminToken, async (req: Request, res: Response)
     let updatedDoc: any = null;
     await connectDB();
     if (isDbConnected()) {
+      const orFilters: any[] = [{ productId: id }, { id: id }, { slug: id }];
+      if (id.match(/^[0-9a-fA-F]{24}$/)) {
+        orFilters.push({ _id: id });
+      }
       updatedDoc = await Product.findOneAndUpdate(
-        { $or: [{ productId: id }, { id: id }, { slug: id }, { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }] },
+        { $or: orFilters },
         { $set: updates },
         { returnDocument: 'after', runValidators: false }
       );
+      if (!updatedDoc) {
+        res.status(404).json({ success: false, error: `Product '${id}' not found in MongoDB` });
+        return;
+      }
     }
 
     const result = updatedDoc || { productId: id, ...updates };

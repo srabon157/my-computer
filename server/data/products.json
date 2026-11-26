@@ -1,5 +1,61 @@
 [
   {
+    "productId": "prod-1795703888851",
+    "id": "prod-1795703888851",
+    "name": "Cudy WR1200 AC1200 Dual Band WiFi Router",
+    "slug": "cudy-wr1200-ac1200-dual-band-wifi-router",
+    "description": "2.4 GHz 300Mbps +5 GHz 867 Mbps Wi-Fi Speeds\n5dBi High Gain Antennas for large home coverage\nBuilt-in Firewall, Coverage Area: Up to 1500-2000 sqft\nSupport VPN passthrough for IPSec, PPTP and L2T",
+    "price": 2600,
+    "regularPrice": 2600,
+    "salePrice": 2600,
+    "discountPrice": 2600,
+    "discountPercentage": 0,
+    "image": "/uploads/mc-1795703869432-ydxq0a.webp",
+    "images": [
+      "/uploads/mc-1795703869432-ydxq0a.webp",
+      "/uploads/mc-1795703832243-0pkdvv.jpg",
+      "/uploads/mc-1795703826458-l7mped.jpg",
+      "/uploads/mc-1795703820870-06qiai.jpg",
+      "/uploads/mc-1795703810440-g72ncx.jpg"
+    ],
+    "category": "networking",
+    "categoryName": "NETWORKING",
+    "subcategory": "Color : White",
+    "brand": "Cudby",
+    "stock": 15,
+    "stockCount": 15,
+    "availability": "In Stock",
+    "stockStatus": "In Stock",
+    "badge": "",
+    "rating": 5,
+    "reviewCount": 0,
+    "shortSpecs": [
+      "100% Genuine Technology Item",
+      "Official Bangladesh Distributor Warranty"
+    ],
+    "specifications": {
+      "General Specifications": [
+        {
+          "label": "Brand Origin",
+          "value": "International Brand"
+        },
+        {
+          "label": "Warranty Policy",
+          "value": "Official Warranty"
+        }
+      ]
+    },
+    "warranty": "1 Year Official Warranty",
+    "emiAvailable": true,
+    "isFeatured": false,
+    "isFlashSale": false,
+    "isGaming": false,
+    "isSmartHome": false,
+    "isVisible": true,
+    "createdAt": "2026-11-26T14:38:08.865Z",
+    "updatedAt": "2026-11-26T14:38:08.865Z"
+  },
+  {
     "productId": "prod-ezviz-001",
     "id": "prod-ezviz-001",
     "name": "EZVIZ CS-CP1-LITE 2MP Smart Wi-Fi Pan & Tilt Indoor Security Camera",

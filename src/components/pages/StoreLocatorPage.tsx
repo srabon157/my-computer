@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { STORE_LOCATIONS } from '../../data/mockData';
 import { MapPin, Phone, Clock, Navigation, Building } from 'lucide-react';
