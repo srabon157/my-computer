@@ -1,7 +1,7 @@
 {
   "navbar": {
-    "logoUrl": "/images/logo.png",
-    "logoHeight": 42,
+    "logoUrl": "/uploads/mc-1797800715716-lkzzxc.png",
+    "logoHeight": 72,
     "brandName": "MY COMPUTER",
     "tagline": "Leading Technology Retailer & System Integrator",
     "hotline": "+8801400523305"
@@ -14,7 +14,7 @@
     "showSpecs": true,
     "showWarrantyBadge": true,
     "imageAspectRatio": "square",
-    "shadowIntensity": "none",
+    "shadowIntensity": "medium",
     "showKeySpecs": true
   },
   "homepageSections": [
@@ -90,14 +90,13 @@
     "showAcceptedPayments": false,
     "tradeLicense": "TRAD/DNCC/024881/2023",
     "taxId": "748192038102",
-    "copyright": "My Computer BD Ltd. All Rights Reserved.",
+    "copyright": "© 2026 My Computer BD Ltd. All Rights Reserved.",
     "copyrightText": "© 2026 My Computer BD Ltd. All Rights Reserved.",
     "socialLinks": {
       "facebook": "https://facebook.com",
       "youtube": "https://youtube.com",
-      "instagram": "",
       "whatsapp": "+8801400523305"
     }
   },
-  "updatedAt": "2026-11-26T13:00:07.283Z"
+  "updatedAt": "2026-12-20T21:05:38.861Z"
 }
