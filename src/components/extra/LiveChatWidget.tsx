@@ -1,130 +1,29 @@
-import React, { useState } from 'react';
-import { MessageSquare, X, Send } from 'lucide-react';
+import React from 'react';
 
-interface ChatMessage {
-  sender: 'bot' | 'user';
-  text: string;
-  time: string;
-}
+const WHATSAPP_NUMBER = '8801400523305';
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
 
 export const LiveChatWidget: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      sender: 'bot',
-      text: 'Hello! Welcome to My Computer Support. How can I assist you with PC builds, laptops, or EMI options today?',
-      time: 'Just now'
-    }
-  ]);
-
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim()) return;
-
-    const userMsg: ChatMessage = {
-      sender: 'user',
-      text: input,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
-
-    setMessages(prev => [...prev, userMsg]);
-    const currentInput = input;
-    setInput('');
-
-    // Simulate AI response
-    setTimeout(() => {
-      let botResponse = 'Thank you for contacting My Computer. An expert technician will connect with you shortly.';
-      const lower = currentInput.toLowerCase();
-      if (lower.includes('emi') || lower.includes('bank')) {
-        botResponse = 'We support 0% interest EMI for up to 36 months with City Bank, BRAC Bank, EBL, and DBBL for orders over ৳10,000!';
-      } else if (lower.includes('delivery') || lower.includes('dhaka')) {
-        botResponse = 'Inside Dhaka Metro delivery takes 24 hours (৳120). Outside Dhaka delivery takes 48 hours via Courier (৳200).';
-      } else if (lower.includes('build') || lower.includes('pc')) {
-        botResponse = 'You can use our interactive PC Builder tool in the top menu to check CPU & Motherboard socket compatibility in real time!';
-      }
-
-      setMessages(prev => [
-        ...prev,
-        {
-          sender: 'bot',
-          text: botResponse,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }
-      ]);
-    }, 1000);
-  };
-
   return (
     <div className="fixed bottom-20 md:bottom-6 right-6 z-40">
-      {!isOpen ? (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="w-14 h-14 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-2xl hover:scale-105 transition-all flex items-center justify-center relative group"
+      <a
+        href={WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp (01400523305)"
+        className="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-2xl hover:scale-105 transition-all flex items-center justify-center relative group"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 32 32"
+          className="w-7 h-7 fill-current"
+          aria-hidden="true"
         >
-          <MessageSquare className="w-6 h-6" />
-          <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white animate-pulse"></span>
-        </button>
-      ) : (
-        <div className="bg-white w-80 sm:w-96 rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col h-[480px] animate-fadeIn">
-          {/* Header */}
-          <div className="p-4 bg-gradient-to-r from-slate-900 to-blue-950 text-white flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700/80 p-1 flex items-center justify-center flex-shrink-0">
-                <img src="/logo-icon.png" alt="My Computer" className="w-full h-full object-contain" />
-              </div>
-              <div>
-                <h4 className="font-bold text-xs">My Computer Support AI</h4>
-                <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online
-                </span>
-              </div>
-            </div>
-
-            <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-white">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Messages Body */}
-          <div className="p-4 overflow-y-auto flex-1 space-y-3 bg-slate-50 text-xs">
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
-              >
-                <div
-                  className={`p-3 rounded-2xl max-w-[85%] leading-relaxed ${
-                    m.sender === 'user'
-                      ? 'bg-blue-600 text-white rounded-br-none'
-                      : 'bg-white text-slate-950 border border-slate-200 rounded-bl-none shadow-sm'
-                  }`}
-                >
-                  {m.text}
-                </div>
-                <span className="text-[9px] text-slate-400 mt-1 px-1">{m.time}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Input Bar */}
-          <form onSubmit={handleSend} className="p-3 bg-white border-t border-slate-200 flex gap-2">
-            <input
-              type="text"
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              placeholder="Ask about laptops, EMI, stock..."
-              className="flex-1 px-3 py-2 rounded-xl bg-slate-100 text-slate-950 text-xs font-medium focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="p-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white shadow"
-            >
-              <Send className="w-4 h-4" />
-            </button>
-          </form>
-        </div>
-      )}
+          <path d="M16.004 3C8.832 3 3 8.832 3 16.004c0 2.295.6 4.537 1.74 6.51L3 29l6.658-1.746A12.94 12.94 0 0 0 16.004 29C23.176 29 29 23.168 29 16.004 29 8.832 23.176 3 16.004 3zm0 23.62c-1.973 0-3.908-.53-5.6-1.533l-.402-.238-3.951 1.036 1.055-3.852-.262-.417a10.57 10.57 0 0 1-1.622-5.612c0-5.844 4.756-10.6 10.6-10.6 5.844 0 10.6 4.756 10.6 10.6 0 5.844-4.756 10.6-10.6 10.6zm5.814-7.943c-.319-.16-1.886-.931-2.179-1.037-.292-.106-.505-.16-.718.16-.213.319-.824 1.037-1.01 1.25-.186.213-.372.24-.691.08-.319-.16-1.347-.497-2.565-1.584-.948-.846-1.588-1.891-1.774-2.21-.186-.319-.02-.491.14-.65.143-.143.319-.372.478-.558.16-.186.213-.319.319-.532.106-.213.053-.399-.027-.558-.08-.16-.718-1.729-.984-2.367-.259-.622-.522-.538-.718-.548-.186-.009-.399-.011-.612-.011-.213 0-.558.08-.851.399-.292.319-1.117 1.091-1.117 2.66 0 1.569 1.143 3.085 1.303 3.298.16.213 2.25 3.436 5.451 4.819.761.329 1.356.525 1.819.672.764.243 1.46.209 2.01.127.613-.092 1.886-.771 2.152-1.516.266-.745.266-1.383.186-1.516-.08-.133-.293-.213-.612-.372z" />
+        </svg>
+        <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-white animate-pulse"></span>
+      </a>
     </div>
   );
 };
