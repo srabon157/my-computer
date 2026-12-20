@@ -316,8 +316,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [cards]
   );
 
-  // Website Settings State
-  const [siteSettings, setSiteSettings] = useState<any>({
+  // Website Settings State (initialized from localStorage cache for instant logo/theme load)
+  const [siteSettings, setSiteSettings] = useState<any>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const cached = localStorage.getItem('mc_site_settings');
+        if (cached) return JSON.parse(cached);
+      } catch {
+        // ignore parse error
+      }
+    }
+    return {
     navbar: { logoUrl: '/images/logo.png', logoHeight: 42, brandName: 'MY COMPUTER', tagline: 'Leading Technology Retailer & System Integrator', hotline: '+8801400523305' },
     cardAppearance: { imageRatio: '1/1', borderRadius: 'rounded-2xl', shadow: 'shadow-xs', hoverEffect: 'lift', showSpecs: true, showWarrantyBadge: true },
     homepageSections: [],
@@ -345,15 +354,21 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         whatsapp: '+8801400523305',
       },
     }
+  };
   });
 
   const refreshSettings = useCallback(async () => {
     try {
-      const res = await fetch('/api/settings');
+      const res = await fetch(`/api/settings?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.settings) {
           setSiteSettings(data.settings);
+          try {
+            localStorage.setItem('mc_site_settings', JSON.stringify(data.settings));
+          } catch {
+            // ignore storage quota error
+          }
         }
       }
     } catch (err) {
