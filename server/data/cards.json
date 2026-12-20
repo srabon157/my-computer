@@ -8,7 +8,7 @@
     "description": "Official Sony, Canon, EZVIZ, DJI & GoPro cameras and security gear.",
     "badge": "85+ Items",
     "tagline": "Official BD Warranty",
-    "image": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=600&auto=format&fit=crop",
+    "image": "/uploads/mc-1797799385027-xrqku9.jpeg",
     "icon": "Camera",
     "buttonText": "Browse Cameras",
     "buttonLink": "/shop?category=camera",
@@ -39,7 +39,7 @@
     "secondaryButtonLink": "",
     "secondaryButtonTarget": "_self",
     "secondaryButtonText": "",
-    "updatedAt": "2026-11-20T10:41:54.574Z"
+    "updatedAt": "2026-12-20T20:43:08.602Z"
   },
   {
     "id": "cat-card-networking",

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useStore } from '../../context/StoreContext';
 import { LG_MONITORS, type LgMonitor } from '../home/LgMonitorShowcase';
 import type { Product } from '../../types';
@@ -18,17 +19,30 @@ import {
 } from 'lucide-react';
 
 export const LgMonitorPage: React.FC = () => {
-  const { setCurrentView, addToCart } = useStore();
+  const { setCurrentView, addToCart, products } = useStore();
   const [activeTab, setActiveTab] = useState<'all' | 'fhd' | 'qhd' | '4k' | 'gaming' | 'smart_ultrawide'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMonitor, setSelectedMonitor] = useState<LgMonitor | null>(null);
 
+  const mergedLgMonitors = LG_MONITORS.map(m => {
+    const pid = `lg-mon-${m.model.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
+    const live = products.find(
+      p => p.id === pid || p.name.toLowerCase().includes(m.model.toLowerCase())
+    );
+    if (!live) return m;
+    return {
+      ...m,
+      mrpPrice: live.discountPrice || live.regularPrice || m.mrpPrice,
+      image: live.images?.[0] || m.image,
+    };
+  });
+
   // Group monitors into distinct resolution sections as specifically requested
-  const fhdMonitors = LG_MONITORS.filter(m => m.category === 'fhd');
-  const qhdMonitors = LG_MONITORS.filter(m => m.category === 'qhd');
-  const uhdMonitors = LG_MONITORS.filter(m => m.category === '4k');
-  const gamingMonitors = LG_MONITORS.filter(m => m.category === 'gaming');
-  const smartAndUltrawideMonitors = LG_MONITORS.filter(m => m.category === 'smart' || m.category === 'ultrawide');
+  const fhdMonitors = mergedLgMonitors.filter(m => m.category === 'fhd');
+  const qhdMonitors = mergedLgMonitors.filter(m => m.category === 'qhd');
+  const uhdMonitors = mergedLgMonitors.filter(m => m.category === '4k');
+  const gamingMonitors = mergedLgMonitors.filter(m => m.category === 'gaming');
+  const smartAndUltrawideMonitors = mergedLgMonitors.filter(m => m.category === 'smart' || m.category === 'ultrawide');
 
   const filterList = (list: LgMonitor[]) => {
     if (!searchQuery.trim()) return list;
@@ -117,7 +131,7 @@ export const LgMonitorPage: React.FC = () => {
         {/* Product Image */}
         <div 
           onClick={() => setSelectedMonitor(monitor)}
-          className="relative h-48 sm:h-52 w-full p-4 flex items-center justify-center bg-gradient-to-b from-slate-50/60 to-white cursor-pointer overflow-hidden"
+          className="relative h-44 sm:h-48 w-full p-2.5 flex items-center justify-center bg-slate-50/70 cursor-pointer overflow-hidden"
         >
           <img
             src={monitor.image}
@@ -594,8 +608,8 @@ export const LgMonitorPage: React.FC = () => {
       </div>
 
       {/* ── Detail Preview Modal ────────────────────────────── */}
-      {selectedMonitor && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+      {selectedMonitor && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
           <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 relative animate-scaleUp">
             <button
               onClick={() => setSelectedMonitor(null)}
@@ -670,7 +684,8 @@ export const LgMonitorPage: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

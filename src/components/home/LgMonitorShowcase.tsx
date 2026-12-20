@@ -965,12 +965,11 @@ export const LgMonitorShowcase: React.FC = () => {
                 </div>
 
                 {/* ── Monitor Image ── */}
-                <div className="relative aspect-[16/11] flex items-center justify-center p-0.5 sm:p-1 mx-0.5 sm:mx-1 mt-1">
-                  <div className="absolute inset-0 bg-gradient-to-b from-slate-50/80 to-slate-100/40 rounded-2xl" />
+                <div className="relative h-44 sm:h-48 w-full p-2.5 flex items-center justify-center overflow-hidden bg-slate-50/70">
                   <img
                     src={resolveImageUrl(monitor.image)}
                     alt={`LG ${monitor.model}`}
-                    className="w-full h-full object-contain relative z-10 group-hover:scale-105 transition-transform duration-500 drop-shadow-xs max-h-full max-w-full p-0.5"
+                    className="max-h-full max-w-full object-contain relative z-10 group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = DEFAULT_PLACEHOLDER_IMAGE;

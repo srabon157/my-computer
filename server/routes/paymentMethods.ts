@@ -19,11 +19,13 @@ async function ensureDb() {
 /** GET /api/payment-methods
  *  Public: returns all active payment methods sorted by displayOrder
  */
-paymentMethodsRouter.get('/', async (_req: Request, res: Response) => {
+paymentMethodsRouter.get('/', async (req: Request, res: Response) => {
   await ensureDb();
   try {
-    const methods = await PaymentMethod.find({ status: 'active' })
-      .sort({ displayOrder: 1 })
+    const showAll = req.query.all === 'true';
+    const filter: Record<string, any> = showAll ? {} : { status: 'active' };
+    const methods = await PaymentMethod.find(filter)
+      .sort({ displayOrder: 1, createdAt: 1 })
       .lean();
     res.json({ success: true, methods });
   } catch (err: any) {
@@ -39,7 +41,7 @@ paymentMethodsRouter.post('/', verifyAdminToken, async (req: Request, res: Respo
   await ensureDb();
   const {
     methodName,
-    holderName,
+    holderName = 'My Computer',
     accountNumber,
     accountType = 'Personal',
     logoUrl = '',
@@ -47,23 +49,26 @@ paymentMethodsRouter.post('/', verifyAdminToken, async (req: Request, res: Respo
     status = 'active',
     displayOrder = 0,
   } = req.body;
-  if (!methodName || !holderName || !accountNumber) {
-    return res.status(400).json({ success: false, error: 'methodName, holderName, and accountNumber are required' });
+  const cleanName = (methodName || '').trim();
+  const cleanHolder = (holderName || 'My Computer').trim();
+  const cleanNumber = (accountNumber || '').trim();
+  if (!cleanName || !cleanNumber) {
+    return res.status(400).json({ success: false, error: 'Method name and account number are required' });
   }
   try {
-    const existing = await PaymentMethod.findOne({ methodName });
+    const existing = await PaymentMethod.findOne({ methodName: cleanName });
     if (existing) {
       return res.status(409).json({ success: false, error: 'Payment method with this name already exists' });
     }
     const newMethod = new PaymentMethod({
-      methodName,
-      holderName,
-      accountNumber,
+      methodName: cleanName,
+      holderName: cleanHolder,
+      accountNumber: cleanNumber,
       accountType,
       logoUrl,
       instructions,
       status,
-      displayOrder,
+      displayOrder: Number(displayOrder) || 0,
     });
     await newMethod.save();
     res.status(201).json({ success: true, method: newMethod });

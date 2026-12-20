@@ -136,7 +136,8 @@ export const CATEGORY_DEFINITIONS = [
 ];
 
 export const AdminDashboard: React.FC = () => {
-  const { addToast, setCurrentView, refreshProducts: refreshStoreProducts } = useStore();
+  const { addToast, setCurrentView, refreshProducts: refreshStoreProducts, siteSettings, updateSiteSettings } = useStore();
+  const [newMonitorBrand, setNewMonitorBrand] = useState('');
 
   // Authentication State - Initialized from active session if present
   const [token, setToken] = useState<string | null>(() => {
@@ -2607,6 +2608,109 @@ export const AdminDashboard: React.FC = () => {
                       >
                         {seeding ? <Loader2 className="w-4 h-4 animate-spin text-blue-600" /> : <RefreshCw className="w-4 h-4 text-blue-600" />}
                         <span>{seeding ? 'Synchronizing Cluster...' : 'Resync Database & Products'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Monitor Brand Options Management */}
+                  <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs space-y-5 lg:col-span-2">
+                    <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                          <Monitor className="w-4 h-4 text-blue-600" />
+                          <span>Monitor Brand Options</span>
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Add or remove monitor brands (e.g. HP, Lenovo, LG, Asus, Samsung) shown on the Monitor section
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {(Array.isArray(siteSettings?.monitorBrands) && siteSettings.monitorBrands.length > 0
+                        ? siteSettings.monitorBrands
+                        : [
+                            { id: 'LG', name: 'LG' },
+                            { id: 'Samsung', name: 'Samsung' },
+                            { id: 'Asus', name: 'Asus' },
+                            { id: 'Dell', name: 'Dell' },
+                            { id: 'MSI', name: 'MSI' },
+                            { id: 'Acer', name: 'Acer' },
+                            { id: 'BenQ', name: 'BenQ' },
+                          ]
+                      ).map((b: any) => (
+                        <div
+                          key={b.id || b.name}
+                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800"
+                        >
+                          <span>{b.name}</span>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const current =
+                                Array.isArray(siteSettings?.monitorBrands) && siteSettings.monitorBrands.length > 0
+                                  ? siteSettings.monitorBrands
+                                  : [
+                                      { id: 'LG', name: 'LG', count: 29, isOfficial: true },
+                                      { id: 'Samsung', name: 'Samsung', count: 18, isOfficial: false },
+                                      { id: 'Asus', name: 'Asus', count: 15, isOfficial: true },
+                                      { id: 'Dell', name: 'Dell', count: 12, isOfficial: false },
+                                      { id: 'MSI', name: 'MSI', count: 10, isOfficial: false },
+                                      { id: 'Acer', name: 'Acer', count: 8, isOfficial: false },
+                                      { id: 'BenQ', name: 'BenQ', count: 6, isOfficial: false },
+                                    ];
+                              const updated = current.filter((item: any) => (item.id || item.name) !== (b.id || b.name));
+                              const ok = await updateSiteSettings({ monitorBrands: updated });
+                              if (ok) addToast('Updated', `Removed ${b.name} from monitor brands`);
+                            }}
+                            className="text-slate-400 hover:text-red-600 cursor-pointer"
+                            title={`Remove ${b.name}`}
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2 max-w-md">
+                      <input
+                        type="text"
+                        value={newMonitorBrand}
+                        onChange={e => setNewMonitorBrand(e.target.value)}
+                        placeholder="Add brand (e.g. HP, Lenovo)..."
+                        className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-blue-600"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const name = newMonitorBrand.trim();
+                          if (!name) return;
+                          const current =
+                            Array.isArray(siteSettings?.monitorBrands) && siteSettings.monitorBrands.length > 0
+                              ? siteSettings.monitorBrands
+                              : [
+                                  { id: 'LG', name: 'LG', count: 29, isOfficial: true },
+                                  { id: 'Samsung', name: 'Samsung', count: 18, isOfficial: false },
+                                  { id: 'Asus', name: 'Asus', count: 15, isOfficial: true },
+                                  { id: 'Dell', name: 'Dell', count: 12, isOfficial: false },
+                                  { id: 'MSI', name: 'MSI', count: 10, isOfficial: false },
+                                  { id: 'Acer', name: 'Acer', count: 8, isOfficial: false },
+                                  { id: 'BenQ', name: 'BenQ', count: 6, isOfficial: false },
+                                ];
+                          if (current.some((item: any) => item.name.toLowerCase() === name.toLowerCase())) {
+                            addToast('Duplicate', `${name} already exists`, 'warning');
+                            return;
+                          }
+                          const updated = [...current, { id: name, name, count: 10, isOfficial: false }];
+                          const ok = await updateSiteSettings({ monitorBrands: updated });
+                          if (ok) {
+                            setNewMonitorBrand('');
+                            addToast('Added', `Added ${name} to monitor brands`);
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer"
+                      >
+                        Add Brand
                       </button>
                     </div>
                   </div>
