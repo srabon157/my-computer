@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { ProductCardItem } from './ProductCardItem';
 import { CategoryWorkspace } from './CategoryWorkspace';
 import { WebsiteContentManager } from './WebsiteContentManager';
@@ -1032,7 +1033,16 @@ export const AdminDashboard: React.FC = () => {
                       {selectedOrder.items.map((it, idx) => (
                         <tr key={idx} className="hover:bg-slate-50/50">
                           <td className="py-2.5 px-3 flex items-center gap-2">
-                            <img src={it.image} alt={it.name} className="w-8 h-8 object-contain rounded-md border border-slate-100" />
+                            <img
+                              src={resolveImageUrl(it.image)}
+                              alt={it.name}
+                              className="w-8 h-8 object-contain rounded-md border border-slate-100"
+                              onError={(e) => {
+                                const target = e.currentTarget;
+                                target.onerror = null;
+                                target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                              }}
+                            />
                             <span className="font-bold text-slate-900 line-clamp-1">{it.name}</span>
                           </td>
                           <td className="py-2.5 px-3 text-center font-bold">{it.quantity}</td>
@@ -1916,9 +1926,14 @@ export const AdminDashboard: React.FC = () => {
                               <tr key={pId} className="hover:bg-slate-50/70">
                                 <td className="py-3 px-4 flex items-center gap-3">
                                   <img
-                                    src={img}
+                                    src={resolveImageUrl(img)}
                                     alt={p.name}
                                     className="w-10 h-10 object-contain rounded-lg border border-slate-100 p-0.5 bg-slate-50 shrink-0"
+                                    onError={(e) => {
+                                      const target = e.currentTarget;
+                                      target.onerror = null;
+                                      target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                                    }}
                                   />
                                   <div className="max-w-xs truncate">
                                     <div className="font-bold text-slate-900 truncate" title={p.name}>
@@ -2327,7 +2342,16 @@ export const AdminDashboard: React.FC = () => {
                             return (
                               <tr key={pId} className="hover:bg-slate-50/60">
                                 <td className="py-3 px-4 flex items-center gap-3">
-                                  <img src={img} alt={p.name} className="w-9 h-9 object-contain rounded-lg border border-slate-100 bg-slate-50" />
+                                  <img
+                                    src={resolveImageUrl(img)}
+                                    alt={p.name}
+                                    className="w-9 h-9 object-contain rounded-lg border border-slate-100 bg-slate-50"
+                                    onError={(e) => {
+                                      const target = e.currentTarget;
+                                      target.onerror = null;
+                                      target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                                    }}
+                                  />
                                   <div className="max-w-xs truncate font-bold text-slate-900" title={p.name}>
                                     {p.name}
                                   </div>

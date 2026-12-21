@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { PRODUCTS } from '../../data/mockData';
 import { Sparkles, X, ArrowRight, Bot, Check } from 'lucide-react';
 
@@ -148,9 +149,14 @@ export const AiSearchModal: React.FC = () => {
                   className="bg-slate-950 p-3 rounded-2xl border border-purple-900/50 hover:border-purple-500 transition-all flex items-center justify-between gap-3 cursor-pointer group"
                 >
                   <img
-                    src={product.images[0]}
+                    src={resolveImageUrl(product.images?.[0])}
                     alt={product.name}
                     className="w-12 h-12 object-contain rounded-xl bg-slate-900 p-1 shrink-0"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      target.onerror = null;
+                      target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                    }}
                   />
                   <div className="grow min-w-0">
                     <span className="text-[10px] font-bold text-orange-400 uppercase">{product.brand}</span>

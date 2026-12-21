@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import type { Order } from '../../types';
 import { OrderConfirmationModal } from './OrderConfirmationModal';
 import { BkashLogo, NagadLogo, RocketLogo, UpayLogo, CodLogo } from '../common/PaymentLogos';
@@ -626,7 +627,16 @@ export const CheckoutPage: React.FC = () => {
                         pay.logoUrl ? 'bg-white border border-slate-200 p-1' : isSelected ? pay.iconBg : 'bg-slate-100'
                       }`}>
                         {pay.logoUrl ? (
-                          <img src={pay.logoUrl} alt={pay.label} className="w-full h-full object-contain" />
+                          <img
+                            src={resolveImageUrl(pay.logoUrl)}
+                            alt={pay.label}
+                            className="w-full h-full object-contain"
+                            onError={(e) => {
+                              const target = e.currentTarget;
+                              target.onerror = null;
+                              target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                            }}
+                          />
                         ) : LogoC ? (
                           <LogoC className="w-7 h-7" />
                         ) : IconC ? (
@@ -867,9 +877,14 @@ export const CheckoutPage: React.FC = () => {
                 <div key={i.product.id} className="py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center space-x-3 min-w-0">
                     <img
-                      src={i.product.images[0] || 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=800&auto=format&fit=crop'}
-                      alt=""
+                      src={resolveImageUrl(i.product.images?.[0])}
+                      alt={i.product.name}
                       className="w-12 h-12 object-contain rounded-xl bg-slate-50 border border-slate-200/60 p-1 flex-shrink-0"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        target.onerror = null;
+                        target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                      }}
                     />
                     <div className="min-w-0">
                       <h5 className="font-bold text-slate-900 truncate max-w-[180px] sm:max-w-[220px]" title={i.product.name}>

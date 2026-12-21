@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { Monitor, ShoppingCart, Search } from 'lucide-react';
 
 interface MonitorSectionViewProps {
@@ -63,10 +64,15 @@ export const MonitorSectionView: React.FC<MonitorSectionViewProps> = () => {
                 className="relative h-44 sm:h-48 w-full p-2.5 flex items-center justify-center bg-slate-50/70 overflow-hidden cursor-pointer"
               >
                 <img
-                  src={p.images?.[0] || '/images/placeholder.svg'}
+                  src={resolveImageUrl(p.images?.[0] || (p as any).image)}
                   alt={p.name}
                   className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    target.onerror = null;
+                    target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                  }}
                 />
               </div>
 

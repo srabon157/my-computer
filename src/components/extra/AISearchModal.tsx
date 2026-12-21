@@ -1,5 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { PRODUCTS } from '../../data/mockData';
 import { Search, Sparkles, X } from 'lucide-react';
 
@@ -87,7 +88,16 @@ export const AISearchModal: React.FC<AISearchModalProps> = ({ isOpen, onClose })
                 onClick={() => handleSelectProduct(p.id)}
                 className="p-3 rounded-2xl bg-white border border-slate-200 hover:border-blue-500 cursor-pointer flex items-center justify-between gap-3 transition-all hover:shadow-md"
               >
-                <img src={p.images[0]} alt={p.name} className="w-12 h-12 object-contain rounded-xl bg-slate-50 p-1" />
+                <img
+                  src={resolveImageUrl(p.images?.[0])}
+                  alt={p.name}
+                  className="w-12 h-12 object-contain rounded-xl bg-slate-50 p-1"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    target.onerror = null;
+                    target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                  }}
+                />
                 <div className="flex-1 min-w-0">
                   <span className="text-[10px] uppercase font-bold text-blue-500">{p.brand}</span>
                   <h4 className="font-bold text-xs text-slate-900 truncate">{p.name}</h4>

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { PRODUCTS } from '../../data/mockData';
 import type { Product, PCBuildComponent } from '../../types';
 import {
@@ -94,9 +95,14 @@ const ProductPicker: React.FC<ProductPickerProps> = ({ slotId, slotLabel, onSele
               className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-blue-50 transition-colors text-left group"
             >
               <img
-                src={p.images[0]}
+                src={resolveImageUrl(p.images?.[0])}
                 alt={p.name}
                 className="w-10 h-10 object-contain rounded-lg bg-slate-100 p-1 flex-shrink-0"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  target.onerror = null;
+                  target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                }}
               />
               <div className="flex-1 min-w-0">
                 <p className="text-[12px] font-semibold text-slate-900 line-clamp-1 group-hover:text-blue-600 transition-colors">
@@ -256,7 +262,16 @@ export const PCBuildDropdown: React.FC = () => {
                       </p>
                       {product ? (
                         <div className="flex items-center gap-1.5">
-                          <img src={product.images[0]} alt={product.name} className="w-5 h-5 object-contain rounded" />
+                          <img
+                            src={resolveImageUrl(product.images?.[0])}
+                            alt={product.name}
+                            className="w-5 h-5 object-contain rounded"
+                            onError={(e) => {
+                              const target = e.currentTarget;
+                              target.onerror = null;
+                              target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                            }}
+                          />
                           <p className="text-[11px] font-semibold text-slate-800 line-clamp-1 flex-1">
                             {product.name}
                           </p>

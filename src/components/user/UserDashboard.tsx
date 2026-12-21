@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import {
   Package,
   Heart,
@@ -402,7 +403,16 @@ export const UserDashboard: React.FC = () => {
                         {order.items.map((item, idx) => (
                           <div key={idx} className="flex items-center justify-between text-xs">
                             <div className="flex items-center space-x-3">
-                              <img src={item.image} alt="" className="w-10 h-10 object-contain rounded-lg bg-white p-1" />
+                              <img
+                                src={resolveImageUrl(item.image)}
+                                alt={item.productName}
+                                className="w-10 h-10 object-contain rounded-lg bg-white p-1"
+                                onError={(e) => {
+                                  const target = e.currentTarget;
+                                  target.onerror = null;
+                                  target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                                }}
+                              />
                               <span className="font-semibold text-slate-900 line-clamp-1">{item.productName} (x{item.quantity})</span>
                             </div>
                             <span className="font-bold text-orange-500">৳{item.price.toLocaleString()}</span>
@@ -446,7 +456,16 @@ export const UserDashboard: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {wishlist.map(p => (
                     <div key={p.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-                      <img src={p.images[0]} alt="" className="w-14 h-14 object-contain rounded-xl bg-white p-1" />
+                      <img
+                        src={resolveImageUrl(p.images?.[0])}
+                        alt={p.name}
+                        className="w-14 h-14 object-contain rounded-xl bg-white p-1"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          target.onerror = null;
+                          target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                        }}
+                      />
                       <div className="flex-1 min-w-0">
                         <h4 className="font-bold text-xs text-slate-900 line-clamp-1">{p.name}</h4>
                         <span className="font-extrabold text-xs text-orange-500 block mt-1">৳{p.discountPrice.toLocaleString()}</span>

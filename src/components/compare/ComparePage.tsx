@@ -1,5 +1,6 @@
 import React from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { GitCompare, Trash2, ShoppingCart, Star, X } from 'lucide-react';
 
 export const ComparePage: React.FC = () => {
@@ -59,7 +60,16 @@ export const ComparePage: React.FC = () => {
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
-                  <img src={p.images[0]} alt={p.name} className="w-24 h-24 object-contain mx-auto mb-2" />
+                  <img
+                    src={resolveImageUrl(p.images?.[0])}
+                    alt={p.name}
+                    className="w-24 h-24 object-contain mx-auto mb-2"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      target.onerror = null;
+                      target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                    }}
+                  />
                   <h4 className="font-bold text-slate-900 line-clamp-2">{p.name}</h4>
                   <span className="font-extrabold text-sm text-orange-500 block mt-1">৳{p.discountPrice.toLocaleString()}</span>
                   <button

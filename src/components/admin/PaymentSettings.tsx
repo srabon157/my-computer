@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import type { PaymentMethod } from '../../types/paymentMethod';
 import {
   Loader2,
@@ -248,7 +249,16 @@ export const PaymentSettings: React.FC = () => {
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
                     {m.logoUrl ? (
-                      <img src={m.logoUrl} alt={m.methodName} className="w-full h-full object-contain" />
+                      <img
+                        src={resolveImageUrl(m.logoUrl)}
+                        alt={m.methodName}
+                        className="w-full h-full object-contain"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          target.onerror = null;
+                          target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                        }}
+                      />
                     ) : (
                       <CreditCard className="w-5 h-5 text-slate-400" />
                     )}
@@ -384,7 +394,16 @@ export const PaymentSettings: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <div className="w-14 h-14 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
                       {form.logoUrl ? (
-                        <img src={form.logoUrl} alt="Preview" className="w-full h-full object-contain" />
+                        <img
+                          src={resolveImageUrl(form.logoUrl)}
+                          alt="Preview"
+                          className="w-full h-full object-contain"
+                          onError={(e) => {
+                            const target = e.currentTarget;
+                            target.onerror = null;
+                            target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                          }}
+                        />
                       ) : (
                         <CreditCard className="w-5 h-5 text-slate-400" />
                       )}

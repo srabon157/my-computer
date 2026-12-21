@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { PRODUCTS } from '../../data/mockData';
 import {
   Sparkles,
@@ -379,9 +380,14 @@ export const PCBuilderPage: React.FC = () => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
                       <div className="flex items-center gap-3">
                         <img
-                          src={slot.product!.images[0]}
+                          src={resolveImageUrl(slot.product!.images?.[0])}
                           alt={slot.product!.name}
                           className="w-12 h-12 object-contain rounded-xl bg-white p-1 border border-slate-200 flex-shrink-0"
+                          onError={(e) => {
+                            const target = e.currentTarget;
+                            target.onerror = null;
+                            target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                          }}
                         />
                         <div>
                           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
@@ -553,10 +559,15 @@ export const PCBuilderPage: React.FC = () => {
                     >
                       <div className="flex items-center gap-3.5">
                         <img
-                          src={p.images && p.images.length > 0 ? p.images[0] : '/images/placeholder.webp'}
+                          src={resolveImageUrl(p.images?.[0])}
                           alt={p.name}
                           className="w-14 h-14 object-contain rounded-xl bg-slate-50 p-1 border border-slate-100 flex-shrink-0"
                           loading="lazy"
+                          onError={(e) => {
+                            const target = e.currentTarget;
+                            target.onerror = null;
+                            target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                          }}
                         />
                         <div>
                           <div className="flex items-center gap-2">

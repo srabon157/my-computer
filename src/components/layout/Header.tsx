@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { Logo } from '../common/Logo';
 import { PCBuildDropdown } from './PCBuildDropdown';
 import type { Product } from '../../types';
@@ -395,9 +396,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
                           >
                             <div className="flex items-center gap-3">
                               <img
-                                src={product.images && product.images.length > 0 ? product.images[0] : '/images/placeholder.webp'}
+                                src={resolveImageUrl(product.images?.[0])}
                                 alt={product.name}
                                 className="w-12 h-12 object-contain rounded-xl bg-white p-1 border border-slate-200 flex-shrink-0"
+                                onError={(e) => {
+                                  const target = e.currentTarget;
+                                  target.onerror = null;
+                                  target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                                }}
                               />
                               <div>
                                 <div className="flex items-center gap-2">

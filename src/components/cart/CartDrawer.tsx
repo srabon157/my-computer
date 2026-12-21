@@ -1,5 +1,6 @@
 import React from 'react';
 import { useStore } from '../../context/StoreContext';
+import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { ShoppingCart, X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck } from 'lucide-react';
 
 interface CartDrawerProps {
@@ -89,9 +90,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                   className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center space-x-3.5 hover:border-slate-300 transition-all"
                 >
                   <img
-                    src={item.product.images[0] || 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=800&auto=format&fit=crop'}
+                    src={resolveImageUrl(item.product.images?.[0])}
                     alt={item.product.name}
                     className="w-16 h-16 object-contain rounded-xl bg-white p-1.5 border border-slate-200/80 flex-shrink-0"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      target.onerror = null;
+                      target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                    }}
                   />
                   <div className="flex-1 min-w-0">
                     <h4 className="font-bold text-xs text-slate-900 truncate" title={item.product.name}>
