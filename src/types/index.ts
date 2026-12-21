@@ -292,6 +292,7 @@ export type ViewMode =
   | 'shop'
   | 'product-detail'
   | 'pc-builder'
+  | 'cc-builder'
   | 'compare'
   | 'cart'
   | 'checkout'

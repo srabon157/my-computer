@@ -271,7 +271,7 @@ export function renderHardwareCard(item: SpatialCardItem): React.ReactNode {
         <div className="flex items-center justify-between pt-1 border-t border-white/10 text-[10px] text-slate-400 font-semibold">
           <span className="flex items-center gap-1 text-slate-200 truncate">
             <ShieldCheck className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-            <span className="truncate">{item.tagline || "৩ বছরের অফিসিয়াল ওয়ারেন্টি"}</span>
+            <span className="truncate">{item.tagline || "3 Years Official Warranty"}</span>
           </span>
           <span className="text-cyan-300 font-bold uppercase shrink-0">
             {item.category || "GENUINE"}

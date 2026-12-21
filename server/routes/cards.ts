@@ -84,6 +84,8 @@ seedCardsIfEmpty().catch(() => {});
  */
 cardsRouter.get('/', async (req: Request, res: Response) => {
   try {
+    res.setHeader('Cache-Control', 'no-store');
+    await connectDB();
     const { section, device } = req.query;
     const query: any = { isVisible: true, status: 'published' };
 
@@ -300,6 +302,7 @@ cardsRouter.post('/', verifyAdminToken, async (req: AuthenticatedRequest, res: R
  */
 cardsRouter.put('/:id', verifyAdminToken, async (req: AuthenticatedRequest, res: Response) => {
   try {
+    await connectDB();
     const { id } = req.params;
     const updateData = req.body;
     delete updateData._id;
@@ -310,8 +313,8 @@ cardsRouter.put('/:id', verifyAdminToken, async (req: AuthenticatedRequest, res:
     if (isDbConnected()) {
       const updated = await SiteCard.findOneAndUpdate(
         { id },
-        { $set: updateData },
-        { returnDocument: 'after', runValidators: true }
+        { $set: { ...updateData, id } },
+        { returnDocument: 'after', runValidators: true, upsert: true }
       );
 
       if (!updated) {

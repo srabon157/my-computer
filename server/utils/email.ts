@@ -46,13 +46,45 @@ function getSenderAddress(): string {
   return `"My Computer BD" <${user}>`;
 }
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getEstimatedDeliveryRange(district?: string): { rangeText: string; windowLabel: string } {
+  const isDhaka = String(district || '').toLowerCase().includes('dhaka');
+  const minDays = isDhaka ? 1 : 3;
+  const maxDays = isDhaka ? 2 : 5;
+
+  const now = new Date();
+  const startDate = new Date(now);
+  startDate.setDate(now.getDate() + minDays);
+  const endDate = new Date(now);
+  endDate.setDate(now.getDate() + maxDays);
+
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  return {
+    rangeText: `${fmt.format(startDate)} – ${fmt.format(endDate)}`,
+    windowLabel: isDhaka ? '1–2 working days (Inside Dhaka)' : '3–5 working days (Outside Dhaka)',
+  };
+}
+
 function buildItemsTableRows(items: any[]): string {
   if (!Array.isArray(items) || items.length === 0) {
     return '<tr><td colspan="4" style="padding:10px;border-bottom:1px solid #e2e8f0;">No items</td></tr>';
   }
   return items
     .map((item) => {
-      const name = String(item.name || 'Product');
+      const name = escapeHtml(item.name || 'Product');
       const qty = Number(item.quantity || 1);
       const unitPrice = Number(item.unitPrice || 0);
       const subtotal = Number(item.subtotal || unitPrice * qty);
@@ -156,26 +188,43 @@ export async function sendOrderConfirmedCustomerEmail(order: any): Promise<{ sen
   }
 
   try {
-    const orderId = order.orderId || 'N/A';
+    const orderId = escapeHtml(order.orderId || 'N/A');
     const customer = order.customer || {};
     const delivery = order.delivery || {};
     const subtotal = Number(order.subtotal || 0);
     const deliveryCharge = Number(order.deliveryCharge || 0);
     const grandTotal = Number(order.grandTotal || 0);
+    const customerName = escapeHtml(customer.name || 'Valued Customer');
+    const paymentMethod = escapeHtml(order.paymentMethod || 'Cash on Delivery');
+    const fullAddress = escapeHtml(
+      `${delivery.address || ''}${delivery.area ? `, ${delivery.area}` : ''}${delivery.district ? `, ${delivery.district}` : ''}`
+    );
+
+    const itemNames = Array.isArray(order.items) && order.items.length > 0
+      ? order.items.map((item: any) => `${escapeHtml(item.name || 'Product')} (x${Number(item.quantity || 1)})`).join(', ')
+      : 'your ordered product(s)';
+
+    const { rangeText, windowLabel } = getEstimatedDeliveryRange(delivery.district);
 
     const html = `
       <div style="font-family:Segoe UI,Arial,sans-serif;max-width:620px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#ffffff;">
-        <div style="background:#16a34a;color:#ffffff;padding:22px 24px;">
-          <h2 style="margin:0;font-size:20px;">Your Order is Confirmed!</h2>
-          <p style="margin:6px 0 0;font-size:13px;color:#dcfce7;">Order ID: #${orderId} • My Computer BD</p>
+        <div style="background:#16a34a;color:#ffffff;padding:24px;">
+          <h2 style="margin:0;font-size:20px;">Order Confirmation — #${orderId}</h2>
+          <p style="margin:6px 0 0;font-size:13px;color:#dcfce7;">My Computer BD • Official Order Confirmation</p>
         </div>
         <div style="padding:24px;">
           <p style="margin:0 0 12px;font-size:14px;color:#0f172a;">
-            Hello <strong>${customer.name || 'Valued Customer'}</strong>,
+            Dear <strong>${customerName}</strong>,
           </p>
-          <p style="margin:0 0 18px;font-size:13px;color:#334155;line-height:1.6;">
-            Thank you for shopping with <strong>My Computer BD</strong>! Your order <strong>#${orderId}</strong> has been confirmed by our team and is now being prepared for delivery.
+          <p style="margin:0 0 14px;font-size:13.5px;color:#334155;line-height:1.65;">
+            Thank you for placing your order with <strong>My Computer BD</strong>. We are pleased to inform you that your order <strong>#${orderId}</strong> for <strong>${itemNames}</strong> has been officially <strong>confirmed</strong> and is now being prepared for dispatch.
           </p>
+
+          <div style="margin:16px 0 20px;padding:14px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;">
+            <p style="margin:0;font-size:12px;color:#15803d;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;">Estimated Delivery Date</p>
+            <p style="margin:4px 0 2px;font-size:16px;color:#14532d;font-weight:700;">${rangeText}</p>
+            <p style="margin:0;font-size:12px;color:#166534;">Expected delivery timeframe: ${windowLabel}</p>
+          </div>
 
           <h3 style="margin:0 0 10px;font-size:14px;color:#0f172a;">Order Summary</h3>
           <table style="width:100%;border-collapse:collapse;border:1px solid #e2e8f0;">
@@ -198,14 +247,15 @@ export async function sendOrderConfirmedCustomerEmail(order: any): Promise<{ sen
             <p style="margin:6px 0 0;font-size:15px;color:#16a34a;"><strong>Total Payable: ৳${grandTotal.toLocaleString()}</strong></p>
           </div>
 
-          <div style="margin-top:18px;font-size:13px;color:#334155;">
-            <p style="margin:4px 0;"><strong>Payment Method:</strong> ${order.paymentMethod || 'Cash on Delivery'}</p>
-            <p style="margin:4px 0;"><strong>Delivery Address:</strong> ${delivery.address || ''}${delivery.area ? `, ${delivery.area}` : ''}, ${delivery.district || ''}</p>
+          <div style="margin-top:18px;font-size:13px;color:#334155;line-height:1.6;">
+            <p style="margin:4px 0;"><strong>Payment Method:</strong> ${paymentMethod}</p>
+            <p style="margin:4px 0;"><strong>Delivery Address:</strong> ${fullAddress}</p>
           </div>
 
-          <p style="margin:20px 0 0;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:14px;">
-            Need help? Call/WhatsApp us at <strong>01400523305</strong> or reply to this email.<br/>
-            Thank you for choosing <strong>My Computer BD</strong>!
+          <p style="margin:20px 0 0;font-size:12.5px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:14px;line-height:1.6;">
+            Our delivery team will contact you prior to delivery. If you have any questions regarding your order, please call or WhatsApp us at <strong>01400523305</strong> or reply directly to this email.<br/><br/>
+            Best regards,<br/>
+            <strong>My Computer BD Team</strong>
           </p>
         </div>
       </div>
@@ -214,11 +264,12 @@ export async function sendOrderConfirmedCustomerEmail(order: any): Promise<{ sen
     await transporter.sendMail({
       from: getSenderAddress(),
       to: customerEmail,
-      subject: `Order Confirmed #${orderId} - My Computer BD`,
+      replyTo: ADMIN_ORDER_EMAIL,
+      subject: `Order Confirmed #${order.orderId || 'N/A'} — Estimated Delivery ${rangeText} | My Computer BD`,
       html,
     });
 
-    console.log(`[Email Sent] Confirmation sent to ${customerEmail} for #${orderId}`);
+    console.log(`[Email Sent] Confirmation sent to ${customerEmail} for #${order.orderId || 'N/A'}`);
     return { sent: true };
   } catch (err: any) {
     console.error('[Email Error - Customer Confirmation]:', err?.message || err);

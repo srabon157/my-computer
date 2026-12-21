@@ -3,7 +3,6 @@ import { useStore } from '../../context/StoreContext';
 import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 import { PRODUCTS } from '../../data/mockData';
 import {
-  Sparkles,
   Cpu,
   HardDrive,
   MemoryStick,
@@ -204,37 +203,36 @@ export const PCBuilderPage: React.FC = () => {
   }, [cpuPart, moboPart, ramPart, psuPart, pcBuildTotalWattage]);
 
   return (
-    <div className="py-6 sm:py-8 space-y-8 animate-fadeIn max-w-[1500px] mx-auto">
+    <div className="py-6 sm:py-10 space-y-8 animate-fadeIn max-w-[1440px] mx-auto">
       {/* 1. Header & Configuration Dashboard */}
-      <div className="bg-slate-950 rounded-3xl p-6 sm:p-8 md:p-10 text-white border border-slate-800 shadow-2xl relative overflow-hidden">
-        {/* Glow backdrop */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 rounded-3xl p-6 sm:p-9 md:p-11 text-white border border-slate-800/90 shadow-xl relative overflow-hidden">
+        {/* Subtle ambient accent */}
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 border border-blue-500/30">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Professional Hardware Configurator</span>
+          <div className="space-y-4">
+            <div className="inline-flex items-center">
+              <span className="px-3.5 py-1 rounded-full bg-blue-500/15 text-blue-300 text-xs font-semibold tracking-wide border border-blue-400/25">
+                Custom Hardware Configurator
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight text-white">
-              {language === 'EN' ? 'Custom PC Builder' : 'কাস্টম পিসি বিল্ডার'}
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
+              {language === 'EN' ? 'PC Builder' : 'পিসি বিল্ডার'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Assemble your custom workstation or gaming rig with verified authentic components. Monitor live power draw, verify socket compatibility, and export official quotations.
+            <p className="text-sm text-slate-300 max-w-xl leading-relaxed">
+              Build your custom workstation or gaming PC with authentic components, live wattage tracking, and instant compatibility checks.
             </p>
 
             {/* Progress indicator */}
             <div className="pt-2 max-w-md">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1.5">
-                <span>Build Completion</span>
-                <span className="text-white font-mono">{selectedCount} of {totalSlotsCount} Selected ({completionPercentage}%)</span>
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
+                <span>Build Progress</span>
+                <span className="text-white font-mono">{selectedCount} / {totalSlotsCount} Parts ({completionPercentage}%)</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div className="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full transition-all duration-500"
                   style={{ width: `${completionPercentage}%` }}
                 />
               </div>
@@ -242,54 +240,54 @@ export const PCBuilderPage: React.FC = () => {
           </div>
 
           {/* Pricing & Wattage Summary Card */}
-          <div className="bg-slate-900/90 backdrop-blur-md p-6 rounded-2xl border border-slate-800 min-w-[280px] sm:min-w-[320px] space-y-4">
+          <div className="bg-white/5 backdrop-blur-md p-6 rounded-2xl border border-white/10 min-w-[290px] sm:min-w-[330px] space-y-4 shadow-lg">
             <div>
-              <span className="text-xs text-slate-400 font-semibold block uppercase tracking-wider">
-                Total Configuration Price
+              <span className="text-xs text-slate-400 font-semibold block uppercase tracking-wider mb-1">
+                Total Build Price
               </span>
               <span className="text-3xl sm:text-4xl font-black text-white tracking-tight">
                 ৳{pcBuildTotalBDT.toLocaleString()}
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-slate-300 border-t border-slate-800 pt-3">
+            <div className="flex items-center justify-between text-xs text-slate-300 border-t border-white/10 pt-3.5">
               <div className="flex items-center gap-1.5 text-amber-400">
                 <Zap className="w-4 h-4" />
-                <span className="font-bold">Estimated TDP:</span>
+                <span className="font-semibold">Estimated Power:</span>
               </div>
               <span className="font-mono font-bold text-white text-sm">{pcBuildTotalWattage} W</span>
             </div>
 
             {/* Action buttons inside header */}
-            <div className="pt-2 flex flex-col gap-2">
+            <div className="pt-1 flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={addAllPCToCart}
                 disabled={selectedCount === 0}
-                className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-extrabold text-xs py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 cursor-pointer disabled:cursor-not-allowed"
+                className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-bold text-sm py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 cursor-pointer disabled:cursor-not-allowed"
               >
                 <ShoppingCart className="w-4 h-4" />
-                <span>Add Complete Rig to Cart</span>
+                <span>Add All to Cart</span>
               </button>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white border border-white/10 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>Quotation</span>
+                  <span>Print Quote</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={clearPCBuild}
                   disabled={selectedCount === 0}
-                  className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-red-950/60 text-slate-300 hover:text-red-300 border border-slate-700 hover:border-red-800 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
+                  className="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-red-500/20 text-slate-200 hover:text-red-300 border border-white/10 hover:border-red-500/30 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset All</span>
+                  <span>Reset</span>
                 </button>
               </div>
             </div>
@@ -332,44 +330,60 @@ export const PCBuilderPage: React.FC = () => {
       )}
 
       {/* 3. Component Slots Architecture */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
-        <div className="p-5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div className="px-6 py-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider">
-              Hardware Component Slots
+            <h3 className="font-bold text-base text-slate-900">
+              {language === 'EN' ? 'Choose Your Components' : 'কম্পোনেন্ট নির্বাচন করুন'}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Select verified components from the official inventory
+              {language === 'EN'
+                ? 'Click "+ Add" on any component slot to pick from available inventory'
+                : 'যেকোনো স্লটে "+ Add" ক্লিক করে আপনার পছন্দের কম্পোনেন্ট যুক্ত করুন'}
             </p>
           </div>
 
-          <div className="text-xs text-slate-500 font-semibold">
-            {selectedCount} of {totalSlotsCount} Configured
+          <div className="text-xs text-slate-600 font-semibold bg-white px-3.5 py-1.5 rounded-full border border-slate-200 w-fit">
+            {selectedCount} / {totalSlotsCount} Configured
           </div>
         </div>
 
         <div className="divide-y divide-slate-100">
           {pcBuildComponents.map(slot => {
             const hasProduct = slot.product !== null;
+            const isCore = ['cpu', 'motherboard', 'ram', 'storage', 'psu'].includes(slot.slotId);
 
             return (
               <div
                 key={slot.slotId}
-                className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors"
+                className={`p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
+                  hasProduct ? 'bg-blue-50/20 hover:bg-blue-50/35' : 'hover:bg-slate-50/70'
+                }`}
               >
                 {/* Slot Identity & Icon */}
                 <div className="flex items-center gap-4 min-w-[240px]">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center flex-shrink-0 border border-slate-200/60 shadow-xs">
+                  <div className={`relative w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 border shadow-2xs ${
+                    hasProduct
+                      ? 'bg-emerald-50 border-emerald-200'
+                      : 'bg-slate-100/90 border-slate-200/70'
+                  }`}>
                     {slotIcons[slot.slotId] || <Cpu className="w-5 h-5 text-slate-600" />}
+                    {hasProduct && (
+                      <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      </span>
+                    )}
                   </div>
                   <div>
-                    <h4 className="font-extrabold text-sm text-slate-900">
+                    <h4 className="font-bold text-sm sm:text-[15px] text-slate-900">
                       {language === 'EN' ? slot.slotName : slot.slotNameBn}
                     </h4>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                      {['cpu', 'motherboard', 'ram', 'storage', 'psu'].includes(slot.slotId)
-                        ? 'Core Component'
-                        : 'Peripheral / Expansion'}
+                    <span className={`inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-md ${
+                      isCore
+                        ? 'bg-blue-50 text-blue-700'
+                        : 'bg-slate-100 text-slate-500'
+                    }`}>
+                      {isCore ? 'Core Component' : 'Optional / Expansion'}
                     </span>
                   </div>
                 </div>
@@ -377,12 +391,12 @@ export const PCBuilderPage: React.FC = () => {
                 {/* Selected Component Information or Empty State */}
                 <div className="flex-1">
                   {hasProduct ? (
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
-                      <div className="flex items-center gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
+                      <div className="flex items-center gap-3.5">
                         <img
                           src={resolveImageUrl(slot.product!.images?.[0])}
                           alt={slot.product!.name}
-                          className="w-12 h-12 object-contain rounded-xl bg-white p-1 border border-slate-200 flex-shrink-0"
+                          className="w-13 h-13 object-contain rounded-xl bg-slate-50 p-1.5 border border-slate-100 flex-shrink-0"
                           onError={(e) => {
                             const target = e.currentTarget;
                             target.onerror = null;
@@ -396,16 +410,18 @@ export const PCBuilderPage: React.FC = () => {
                           <h5 className="font-bold text-xs sm:text-sm text-slate-900 line-clamp-1">
                             {slot.product!.name}
                           </h5>
-                          {slot.product!.socketType && (
-                            <span className="text-[11px] text-blue-600 font-semibold mr-2">
-                              Socket: {slot.product!.socketType}
-                            </span>
-                          )}
-                          {slot.product!.wattage && (
-                            <span className="text-[11px] text-amber-600 font-semibold">
-                              TDP: {slot.product!.wattage}W
-                            </span>
-                          )}
+                          <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                            {slot.product!.socketType && (
+                              <span className="text-[11px] text-blue-600 font-semibold">
+                                Socket: {slot.product!.socketType}
+                              </span>
+                            )}
+                            {slot.product!.wattage && (
+                              <span className="text-[11px] text-amber-600 font-semibold">
+                                TDP: {slot.product!.wattage}W
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
 
@@ -416,15 +432,14 @@ export const PCBuilderPage: React.FC = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="text-xs text-slate-400 italic flex items-center gap-1.5 py-1">
-                      <Info className="w-3.5 h-3.5 text-slate-300" />
-                      <span>No part currently selected for this slot</span>
+                    <div className="text-xs text-slate-400 flex items-center gap-1.5 py-1">
+                      <span>Not selected yet</span>
                     </div>
                   )}
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex items-center justify-end gap-2 min-w-[150px]">
+                <div className="flex items-center justify-end gap-2 min-w-[155px]">
                   {hasProduct ? (
                     <>
                       <button
@@ -434,14 +449,14 @@ export const PCBuilderPage: React.FC = () => {
                           setModalSearch('');
                           setSelectedBrand('all');
                         }}
-                        className="text-xs font-bold text-slate-700 hover:text-blue-600 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
+                        className="text-xs font-bold text-blue-700 hover:text-white px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-600 border border-blue-200 hover:border-blue-600 transition-all cursor-pointer"
                       >
                         Change
                       </button>
                       <button
                         type="button"
                         onClick={() => removePCComponent(slot.slotId)}
-                        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
+                        className="p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 rounded-xl transition-all cursor-pointer"
                         title="Remove Component"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -455,10 +470,10 @@ export const PCBuilderPage: React.FC = () => {
                         setModalSearch('');
                         setSelectedBrand('all');
                       }}
-                      className="bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+                      className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm hover:shadow-md cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Select Part</span>
+                      <Plus className="w-4 h-4" />
+                      <span>Add</span>
                     </button>
                   )}
                 </div>

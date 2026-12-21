@@ -464,41 +464,46 @@ export const CheckoutPage: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Delivery Details & Payment */}
-        <div className="lg:col-span-7 bg-white p-5 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
+        <div className="lg:col-span-7 bg-white p-6 sm:p-8 lg:p-9 rounded-3xl border border-slate-200/90 shadow-sm space-y-8">
           {/* Section 1: Customer Information */}
-          <div className="space-y-4">
-            <h3 className="font-extrabold text-sm text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Truck className="w-4 h-4 text-orange-500" />
-              <span>Customer &amp; Delivery Information (গ্রাহক ও ঠিকানা)</span>
-            </h3>
+          <div className="space-y-6">
+            <div className="border-b border-slate-100 pb-4">
+              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
+                  <Truck className="w-4 h-4" />
+                </span>
+                <span>Customer &amp; Delivery Information</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-1 pl-10.5">
+                Please provide your contact and delivery details accurately
+              </p>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-6">
               {/* Full Name */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1.5">
-                  Full Name (সম্পূর্ণ নাম) <span className="text-red-500">*</span>
+                <label className="block text-[13px] font-semibold text-slate-800 mb-2">
+                  Full Name <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Md. Ashraful Islam"
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium min-h-[44px]"
+                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300/90 hover:border-slate-400 text-slate-900 text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium min-h-[48px] shadow-2xs"
                 />
               </div>
 
               {/* Phone */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1.5">
-                  Mobile Phone (মোবাইল নম্বর) <span className="text-red-500">*</span>
+                <label className="block text-[13px] font-semibold text-slate-800 mb-2">
+                  Mobile Number <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="tel"
                   required
-                  placeholder="01711000111"
                   value={formData.phone}
                   onChange={e => {
                     const val = e.target.value;
@@ -508,93 +513,89 @@ export const CheckoutPage: React.FC = () => {
                       senderNumber: useDeliveryPhoneAsMFS ? val : prev.senderNumber
                     }));
                   }}
-                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium min-h-[44px]"
+                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300/90 hover:border-slate-400 text-slate-900 text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium min-h-[48px] shadow-2xs"
                 />
               </div>
 
               {/* Email */}
               <div className="sm:col-span-2">
-                <label className="block font-bold text-slate-700 mb-1.5">
-                  Email Address (ইমেইল ঠিকানা) <span className="text-red-500">*</span>
+                <label className="block text-[13px] font-semibold text-slate-800 mb-2">
+                  Email Address <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="email"
                   required
-                  placeholder="example@gmail.com"
                   value={formData.email}
                   onChange={e => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium min-h-[44px]"
+                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300/90 hover:border-slate-400 text-slate-900 text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium min-h-[48px] shadow-2xs"
                 />
-                <p className="text-[11px] text-slate-500 mt-1">
-                  অর্ডার কনফার্মেশন এই ইমেইলে পাঠানো হবে। (Required)
+                <p className="text-xs text-slate-500 mt-1.5">
+                  Order confirmation and delivery updates will be sent to this email.
                 </p>
               </div>
 
               {/* District */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1.5">
-                  District / Division (জেলা / বিভাগ) <span className="text-red-500">*</span>
+                <label className="block text-[13px] font-semibold text-slate-800 mb-2">
+                  District / Division <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={formData.district}
                   onChange={e => setFormData({ ...formData, district: e.target.value })}
-                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition-all font-medium min-h-[44px]"
+                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300/90 hover:border-slate-400 text-slate-900 text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 cursor-pointer transition-all font-medium min-h-[48px] shadow-2xs"
                 >
-                  <option value="Dhaka">Dhaka (ঢাকা - ৳120 Shipping)</option>
-                  <option value="Chittagong">Chittagong (চট্টগ্রাম - ৳200 Shipping)</option>
-                  <option value="Sylhet">Sylhet (সিলেট - ৳200 Shipping)</option>
-                  <option value="Rajshahi">Rajshahi (রাজশাহী - ৳200 Shipping)</option>
-                  <option value="Khulna">Khulna (খুলনা - ৳200 Shipping)</option>
-                  <option value="Barisal">Barisal (বরিশাল - ৳200 Shipping)</option>
-                  <option value="Rangpur">Rangpur (রংপুর - ৳200 Shipping)</option>
-                  <option value="Mymensingh">Mymensingh (ময়মনসিংহ - ৳200 Shipping)</option>
-                  <option value="Comilla">Comilla (কুমিল্লা - ৳200 Shipping)</option>
-                  <option value="Gazipur">Gazipur (গাজীপুর - ৳200 Shipping)</option>
-                  <option value="Narayanganj">Narayanganj (নারায়ণগঞ্জ - ৳200 Shipping)</option>
-                  <option value="Other">Other Districts (অন্যান্য জেলা - ৳200 Shipping)</option>
+                  <option value="Dhaka">Dhaka (৳120 Shipping)</option>
+                  <option value="Chittagong">Chittagong (৳200 Shipping)</option>
+                  <option value="Sylhet">Sylhet (৳200 Shipping)</option>
+                  <option value="Rajshahi">Rajshahi (৳200 Shipping)</option>
+                  <option value="Khulna">Khulna (৳200 Shipping)</option>
+                  <option value="Barisal">Barisal (৳200 Shipping)</option>
+                  <option value="Rangpur">Rangpur (৳200 Shipping)</option>
+                  <option value="Mymensingh">Mymensingh (৳200 Shipping)</option>
+                  <option value="Comilla">Comilla (৳200 Shipping)</option>
+                  <option value="Gazipur">Gazipur (৳200 Shipping)</option>
+                  <option value="Narayanganj">Narayanganj (৳200 Shipping)</option>
+                  <option value="Other">Other Districts (৳200 Shipping)</option>
                 </select>
               </div>
 
               {/* Area / Thana */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1.5">
-                  Area / Thana (থানা / এলাকা) <span className="text-slate-400 font-normal">(Optional)</span>
+                <label className="block text-[13px] font-semibold text-slate-800 mb-2">
+                  Area / Thana <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Dhanmondi / Mirpur / Banani"
                   value={formData.area}
                   onChange={e => setFormData({ ...formData, area: e.target.value })}
-                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium min-h-[44px]"
+                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300/90 hover:border-slate-400 text-slate-900 text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium min-h-[48px] shadow-2xs"
                 />
               </div>
 
               {/* Full Street Address */}
               <div className="sm:col-span-2">
-                <label className="block font-bold text-slate-700 mb-1.5">
-                  Full Street Address (সম্পূর্ণ ঠিকানা) <span className="text-red-500">*</span>
+                <label className="block text-[13px] font-semibold text-slate-800 mb-2">
+                  Full Delivery Address <span className="text-red-500">*</span>
                 </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   required
-                  placeholder="House No, Road No, Flat/Apartment, Village/Area"
                   value={formData.address}
                   onChange={e => setFormData({ ...formData, address: e.target.value })}
-                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
+                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300/90 hover:border-slate-400 text-slate-900 text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium shadow-2xs resize-none"
                 ></textarea>
               </div>
 
               {/* Additional Note */}
               <div className="sm:col-span-2">
-                <label className="block font-bold text-slate-700 mb-1.5">
-                  Order Notes / Special Delivery Instruction <span className="text-slate-400 font-normal">(Optional)</span>
+                <label className="block text-[13px] font-semibold text-slate-800 mb-2">
+                  Delivery Note <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Please deliver after 3:00 PM or call before arriving"
                   value={formData.note}
                   onChange={e => setFormData({ ...formData, note: e.target.value })}
-                  className="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium min-h-[44px]"
+                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300/90 hover:border-slate-400 text-slate-900 text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium min-h-[48px] shadow-2xs"
                 />
               </div>
             </div>
@@ -605,7 +606,7 @@ export const CheckoutPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h4 className="font-extrabold text-sm text-slate-800 uppercase tracking-wider flex items-center gap-2">
                 <Lock className="w-4 h-4 text-emerald-600" />
-                <span>Payment Method (পেমেন্ট পদ্ধতি)</span>
+                <span>Payment Method</span>
               </h4>
               <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-bold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 w-fit">
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -816,10 +817,9 @@ export const CheckoutPage: React.FC = () => {
                       <input
                         type="tel"
                         required={!useDeliveryPhoneAsMFS}
-                        placeholder="017xxxxxxxx"
                         value={formData.senderNumber}
                         onChange={e => setFormData({ ...formData, senderNumber: e.target.value })}
-                        className="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-xs font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all min-h-[42px]"
+                        className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all min-h-[46px]"
                       />
                     </div>
                   )}
@@ -850,10 +850,9 @@ export const CheckoutPage: React.FC = () => {
                     <input
                       type="text"
                       required
-                      placeholder="যেমন: 8LB86A62R বা 9J8B29X1"
                       value={formData.trxId}
                       onChange={e => setFormData({ ...formData, trxId: e.target.value.toUpperCase() })}
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border-2 border-blue-300 text-blue-950 placeholder-slate-400 text-sm font-mono font-bold uppercase focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30 transition-all min-h-[44px] shadow-2xs"
+                      className="w-full pl-9 pr-4 py-3 rounded-xl bg-white border-2 border-blue-300 text-blue-950 text-sm font-mono font-bold uppercase focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/15 transition-all min-h-[48px] shadow-2xs"
                     />
                   </div>
                 </div>

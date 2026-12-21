@@ -25,7 +25,6 @@ import {
   Printer,
   Keyboard,
   Headphones,
-  Sparkles,
   ArrowRight
 } from 'lucide-react';
 
@@ -37,7 +36,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
   const {
     setCurrentView,
     language,
-    toggleLanguage,
     searchQuery,
     setSearchQuery,
     cart,
@@ -181,7 +179,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
     { id: 'printers', label: language === 'EN' ? 'Printers & Office' : 'প্রিন্টার', onClick: () => { setFilters(p => ({ ...p, category: 'office-equipment' })); setCurrentView('shop'); }, icon: Printer },
     { id: 'gaming', label: language === 'EN' ? 'Gaming Gear' : 'গেমিং', onClick: () => { setFilters(p => ({ ...p, category: 'gaming' })); setCurrentView('shop'); }, icon: Gamepad2 },
     { id: 'earbuds-headphones', label: language === 'EN' ? 'Earbuds & Headphones' : 'ইয়ারবাডস ও হেডফোন', onClick: () => { setFilters(p => ({ ...p, category: 'earbuds-headphones' })); setCurrentView('shop'); }, icon: Headphones },
-    { id: 'pc-builder', label: language === 'EN' ? 'PC Builder' : 'পিসি বিল্ডার', onClick: () => setCurrentView('pc-builder'), highlight: true, icon: Sparkles },
+    { id: 'pc-builder', label: language === 'EN' ? 'PC Builder' : 'পিসি বিল্ডার', onClick: () => setCurrentView('pc-builder'), highlight: true },
+    { id: 'cc-builder', label: language === 'EN' ? 'CC Builder' : 'সিসি বিল্ডার', onClick: () => setCurrentView('cc-builder'), highlight: true },
   ];
 
   return (
@@ -220,13 +219,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
             >
               Track Order
             </button>
-            <span className="text-slate-700">|</span>
-            <button
-              onClick={toggleLanguage}
-              className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
-            >
-              {language === 'EN' ? 'বাংলা' : 'EN'}
-            </button>
           </div>
         </div>
       </div>
@@ -262,18 +254,20 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
           </div>
 
           {/* ADVANCED GLOBAL PRODUCT SEARCH SYSTEM (Central Component) */}
-          <div ref={searchContainerRef} className="hidden lg:block flex-1 max-w-2xl relative">
+          <div ref={searchContainerRef} className="hidden lg:block flex-1 max-w-xl lg:ml-6 xl:ml-10 relative">
             <form
               onSubmit={handleSearchSubmit}
-              className={`flex items-center rounded-2xl bg-slate-50 border transition-all duration-200 shadow-inner ${
-                searchFocused ? 'border-blue-600 ring-2 ring-blue-500/10 bg-white' : 'border-slate-300/80 hover:border-slate-400'
+              className={`flex items-center rounded-full bg-white border transition-all duration-200 ${
+                searchFocused
+                  ? 'border-blue-600 ring-4 ring-blue-500/10 shadow-md'
+                  : 'border-slate-200/90 hover:border-slate-300 shadow-xs'
               }`}
             >
               {/* Category selector dropdown inside search */}
               <select
                 value={selectedSearchCategory}
                 onChange={e => setSelectedSearchCategory(e.target.value)}
-                className="bg-transparent text-xs font-bold text-slate-700 pl-4 pr-2 py-2.5 border-r border-slate-200 focus:outline-hidden cursor-pointer rounded-l-2xl max-w-[140px] truncate"
+                className="bg-transparent text-xs font-semibold text-slate-700 pl-5 pr-3 py-3 border-r border-slate-200 focus:outline-hidden cursor-pointer rounded-l-full max-w-[135px] truncate"
               >
                 <option value="all">All Catalog</option>
                 <option value="laptop">Laptops</option>
@@ -293,12 +287,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
                 onFocus={() => setSearchFocused(true)}
                 onChange={e => setSearchQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={
-                  language === 'EN'
-                    ? 'Search HP laptops, RTX 4060, Canon printers, routers, SSDs...'
-                    : 'ল্যাপটপ, প্রসেসর, গ্রাফিক্স কার্ড, ক্যামেরা খুঁজুন...'
-                }
-                className="w-full bg-transparent px-4 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden"
+                aria-label="Search products"
+                className="w-full bg-transparent px-4 py-3 text-sm text-slate-900 focus:outline-hidden"
               />
 
               {/* Clear button if text present */}
@@ -306,7 +296,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="p-1.5 text-slate-400 hover:text-slate-600 mr-1"
+                  className="p-1.5 text-slate-400 hover:text-slate-600 mr-1 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -315,7 +305,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
               {/* Search submit button */}
               <button
                 type="submit"
-                className="p-2.5 m-1 rounded-xl bg-slate-900 hover:bg-blue-600 text-white transition-colors px-4 flex items-center justify-center cursor-pointer shadow-xs"
+                className="p-2.5 m-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white transition-colors px-5 flex items-center justify-center cursor-pointer shadow-xs"
                 title="Search Products"
               >
                 <Search className="w-4 h-4" />
@@ -502,6 +492,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
             {/* PC Builder Header Dropdown */}
             <PCBuildDropdown />
 
+            {/* CC Builder Header Shortcut */}
+            <button
+              type="button"
+              onClick={() => setCurrentView('cc-builder')}
+              className="relative px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer bg-emerald-500/10 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-500/30"
+              title="CC Camera Builder"
+            >
+              <span className="hidden sm:inline">{language === 'EN' ? 'CC Build' : 'সিসি বিল্ড'}</span>
+              <span className="sm:hidden">CC</span>
+            </button>
+
             {/* Shopping Cart Button */}
             <button
               onClick={onOpenCart}
@@ -540,9 +541,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search laptops, components, networking..."
+                aria-label="Search products"
                 autoFocus
-                className="flex-1 bg-transparent px-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden"
+                className="flex-1 bg-transparent px-4 py-2.5 text-sm text-slate-900 focus:outline-hidden"
               />
               <button type="submit" className="p-2.5 bg-slate-900 text-white rounded-r-xl">
                 <Search className="w-4 h-4" />

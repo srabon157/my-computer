@@ -148,6 +148,7 @@ function getViewFromUrl(): ViewMode {
   if (segment === 'cart') return 'cart';
   if (segment === 'checkout') return 'checkout';
   if (segment === 'pc-builder') return 'pc-builder';
+  if (segment === 'cc-builder') return 'cc-builder';
   if (segment === 'compare') return 'compare';
   if (segment === 'order-tracking' || segment === 'track-order' || segment === 'tracking') return 'order-tracking';
   if (segment === 'user-dashboard' || segment === 'profile' || segment === 'account') return 'user-dashboard';
@@ -296,7 +297,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Fetch dynamic cards from database / API
   const refreshCards = useCallback(async () => {
     try {
-      const res = await fetch('/api/cards');
+      const res = await fetch(`/api/cards?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.data)) {
@@ -433,7 +434,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const toggleLanguage = () => {
-    setLanguage(prev => (prev === 'EN' ? 'BN' : 'EN'));
+    setLanguage('EN');
   };
 
   const openProductDetail = (id: string) => {

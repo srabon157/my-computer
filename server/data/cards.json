@@ -8,7 +8,7 @@
     "description": "Official Sony, Canon, EZVIZ, DJI & GoPro cameras and security gear.",
     "badge": "85+ Items",
     "tagline": "Official BD Warranty",
-    "image": "/uploads/mc-1797799385027-xrqku9.jpeg",
+    "image": "/uploads/mc-1797841834791-i42ela.jpeg",
     "icon": "Camera",
     "buttonText": "Browse Cameras",
     "buttonLink": "/shop?category=camera",
@@ -39,7 +39,7 @@
     "secondaryButtonLink": "",
     "secondaryButtonTarget": "_self",
     "secondaryButtonText": "",
-    "updatedAt": "2026-12-20T20:43:08.602Z"
+    "updatedAt": "2026-12-21T08:30:38.640Z"
   },
   {
     "id": "cat-card-networking",
@@ -274,7 +274,9 @@
     "displayOrder": 1,
     "isVisible": true,
     "status": "published",
-    "targetDevice": "all"
+    "targetDevice": "all",
+    "image": "/uploads/mc-1797841964834-c7nmw0.jpg",
+    "updatedAt": "2026-12-21T08:32:47.240Z"
   },
   {
     "id": "value-prop-delivery",
@@ -452,7 +454,7 @@
     "badge": "165+ Items",
     "tagline": "Ergonomic & Wireless",
     "currency": "৳",
-    "image": "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?q=80&w=600&auto=format&fit=crop",
+    "image": "/uploads/mc-1797841993579-herzll.webp",
     "images": [],
     "icon": "Keyboard",
     "buttonText": "Browse Accessories",
@@ -475,14 +477,14 @@
     "displayOrder": 7,
     "columnsSpan": 1,
     "isVisible": true,
-    "status": "draft",
+    "status": "published",
     "targetDevice": "all",
     "targetEntityId": "accessories",
     "customClasses": "",
     "_id": "6b00254cb63313dae984cc1a",
     "__v": 0,
     "createdAt": "2026-11-20T10:47:40.874Z",
-    "updatedAt": "2026-11-20T10:47:40.874Z"
+    "updatedAt": "2026-12-21T08:33:15.477Z"
   },
   {
     "id": "hero-3d-gpu",
@@ -493,7 +495,7 @@
     "description": "24GB GDDR6X • DLSS 3.5 • 4K Real-Time Ray Tracing",
     "badge": "FLAGSHIP GPU",
     "tagline": "৩ বছরের অফিসিয়াল ওয়ারেন্টি",
-    "image": "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=800&auto=format&fit=crop",
+    "image": "/uploads/mc-1797841941623-qj3bon.jpg",
     "accentColor": "#2563eb",
     "targetEntityId": "components",
     "buttonText": "Explore GPU",
@@ -501,7 +503,8 @@
     "displayOrder": 1,
     "isVisible": true,
     "status": "published",
-    "targetDevice": "all"
+    "targetDevice": "all",
+    "updatedAt": "2026-12-21T08:32:25.417Z"
   },
   {
     "id": "hero-3d-cpu",

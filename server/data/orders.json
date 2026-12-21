@@ -167,37 +167,41 @@
     "senderNumber": "01812345678",
     "trxId": "TRX998877TEST",
     "paymentStatus": "Paid",
-    "orderStatus": "Pending",
+    "orderStatus": "Confirmed",
     "trackingSteps": [
       {
         "title": "Order Placed",
         "date": "2026-11-21",
         "completed": true,
-        "current": true
+        "current": false
       },
       {
         "title": "Order Confirmed",
-        "date": "Pending",
-        "completed": false
+        "date": "2026-12-21",
+        "completed": true,
+        "current": false
       },
       {
         "title": "Processing & Quality Check",
         "date": "Pending",
-        "completed": false
+        "completed": false,
+        "current": true
       },
       {
         "title": "Shipped via Courier",
         "date": "Pending",
-        "completed": false
+        "completed": false,
+        "current": false
       },
       {
         "title": "Delivered",
         "date": "Pending",
-        "completed": false
+        "completed": false,
+        "current": false
       }
     ],
     "createdAt": "2026-11-21T14:12:35.766Z",
-    "updatedAt": "2026-11-21T14:12:35.766Z"
+    "updatedAt": "2026-12-21T08:25:51.072Z"
   },
   {
     "orderId": "MC-10004",

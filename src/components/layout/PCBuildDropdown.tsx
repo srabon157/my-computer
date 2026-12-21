@@ -6,7 +6,7 @@ import type { Product, PCBuildComponent } from '../../types';
 import {
   Cpu, HardDrive, MemoryStick, CircuitBoard, Database,
   Zap, Box, Fan, Plus, Trash2, ShoppingCart, X, Search,
-  CheckCircle2, AlertTriangle, ChevronRight, Sparkles,
+  CheckCircle2, AlertTriangle, ChevronRight,
   Monitor, Wrench
 } from 'lucide-react';
 
@@ -177,8 +177,8 @@ export const PCBuildDropdown: React.FC = () => {
         }`}
         title="PC Build Configurator"
       >
-        <Sparkles className="w-3.5 h-3.5" />
         <span className="hidden sm:inline">{language === 'EN' ? 'PC Build' : 'পিসি বিল্ড'}</span>
+        <span className="sm:hidden">PC</span>
         {filledCount > 0 && (
           <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-blue-600 text-white text-[9px] font-extrabold rounded-full flex items-center justify-center shadow">
             {filledCount}
@@ -232,7 +232,7 @@ export const PCBuildDropdown: React.FC = () => {
               ) : filledCount > 0 ? (
                 <><CheckCircle2 className="w-3 h-3 flex-shrink-0" /><span>Components verified compatible</span></>
               ) : (
-                <><Sparkles className="w-3 h-3 flex-shrink-0" /><span>Select components to build your PC</span></>
+                <><Cpu className="w-3 h-3 flex-shrink-0" /><span>Select components to build your PC</span></>
               )}
             </div>
 

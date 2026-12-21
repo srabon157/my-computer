@@ -19,6 +19,7 @@ import { AsusMonitorPage } from './components/pages/AsusMonitorPage';
 import { ShopPage } from './components/shop/ShopPage';
 import { ProductDetailPage } from './components/product/ProductDetailPage';
 import { PCBuilderPage } from './components/pc-builder/PCBuilderPage';
+import { CCBuilderPage } from './components/cc-builder/CCBuilderPage';
 import { ComparePage } from './components/compare/ComparePage';
 import { CheckoutPage } from './components/cart/CheckoutPage';
 import { OrderTracking } from './components/user/OrderTracking';
@@ -78,6 +79,8 @@ const MainContent: React.FC = () => {
         return <ProductDetailPage />;
       case 'pc-builder':
         return <PCBuilderPage />;
+      case 'cc-builder':
+        return <CCBuilderPage />;
       case 'compare':
         return <ComparePage />;
       case 'cart':
@@ -146,10 +149,55 @@ const MainContent: React.FC = () => {
   );
 };
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error('[App ErrorBoundary]:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+          <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 text-center shadow-sm">
+            <h2 className="text-xl font-bold text-slate-900 mb-2">
+              Something went wrong
+            </h2>
+            <p className="text-sm text-slate-600 mb-5">
+              An unexpected error occurred. Please reload the page.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <StoreProvider>
-      <MainContent />
-    </StoreProvider>
+    <AppErrorBoundary>
+      <StoreProvider>
+        <MainContent />
+      </StoreProvider>
+    </AppErrorBoundary>
   );
 }

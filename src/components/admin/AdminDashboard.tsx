@@ -236,13 +236,16 @@ export const AdminDashboard: React.FC = () => {
   const [deleteTargetProduct, setDeleteTargetProduct] = useState<any | null>(null);
   const [deletingProduct, setDeletingProduct] = useState(false);
 
-  // Verify existing session on initial load
-  useEffect(() => {
-    const existingToken = sessionStorage.getItem('mc_admin_token') || localStorage.getItem('mc_admin_token');
-    if (existingToken && !token) {
-      setToken(existingToken);
-    }
-  }, [token]);
+  const handleLogout = useCallback(() => {
+    sessionStorage.removeItem('mc_admin_token');
+    localStorage.removeItem('mc_admin_token');
+    setToken(null);
+    setAdminUser(null);
+    setLoginIdentifier('');
+    setLoginPassword('');
+    setShowPassword(false);
+    setLoginError(null);
+  }, []);
 
   /* ── 1. Check or Verify Token ─────────────────────────────────────────── */
   useEffect(() => {
@@ -266,7 +269,7 @@ export const AdminDashboard: React.FC = () => {
         })
         .catch(() => handleLogout());
     }
-  }, [token]);
+  }, [token, handleLogout]);
 
   /* ── 2. Login Handler ──────────────────────────────────────────────────── */
   const handleLogin = async (e: React.FormEvent) => {
@@ -323,17 +326,6 @@ export const AdminDashboard: React.FC = () => {
     } finally {
       setLoginLoading(false);
     }
-  };
-
-  const handleLogout = () => {
-    sessionStorage.removeItem('mc_admin_token');
-    localStorage.removeItem('mc_admin_token');
-    setToken(null);
-    setAdminUser(null);
-    setLoginIdentifier('');
-    setLoginPassword('');
-    setShowPassword(false);
-    setLoginError(null);
   };
 
   /* ── 3. Data Fetching Functions ────────────────────────────────────────── */

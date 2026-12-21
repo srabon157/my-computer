@@ -25,6 +25,12 @@ services:
         value: salesmycomputer2025@gmail.com
       - key: ADMIN_PASSWORD
         sync: false
+      - key: EMAIL_USER
+        value: salesmycomputer2025@gmail.com
+      - key: EMAIL_PASS
+        sync: false
+      - key: ADMIN_ORDER_EMAIL
+        value: salesmycomputer2025@gmail.com
       - key: DHAKA_DELIVERY_CHARGE
         value: "70"
       - key: OUTSIDE_DHAKA_DELIVERY_CHARGE

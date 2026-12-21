@@ -75,14 +75,14 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                  অর্ডার সফলভাবে প্রাপ্ত • যাচাই চলছে
+                  Order Received • Verifying
                 </span>
                 <span className="text-[11px] text-slate-400 font-mono">
-                  {order.date || new Date().toISOString().split('T')[0]}
+                  {order.date || 'Today'}
                 </span>
               </div>
               <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight mt-0.5">
-                ধন্যবাদ! আপনার অর্ডারটি আমরা পেয়েছি
+                Thank you! We have received your order
               </h2>
             </div>
           </div>
