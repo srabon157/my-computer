@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStore } from '../../context/StoreContext';
 import type { Order } from '../../types';
 import { OrderConfirmationModal } from './OrderConfirmationModal';
@@ -123,6 +123,47 @@ export const CheckoutPage: React.FC = () => {
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [dynamicMethods, setDynamicMethods] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetch('/api/payment-methods', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success && Array.isArray(data.methods) && data.methods.length > 0) {
+          setDynamicMethods(data.methods);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const mergedPaymentMethods = React.useMemo(() => {
+    const cod = PAYMENT_METHODS.filter(p => p.id === 'Cash on Delivery');
+    if (dynamicMethods.length === 0) return PAYMENT_METHODS;
+
+    const dynamicCards = dynamicMethods.map((m: any) => {
+      const base = PAYMENT_METHODS.find(
+        p => p.id.toLowerCase() === (m.methodName || '').toLowerCase()
+      );
+      return {
+        id: m.methodName,
+        label: m.methodName,
+        desc: `Send Money to ${m.accountNumber}`,
+        tagline: m.instructions || base?.tagline || `Pay via ${m.methodName}`,
+        accountNumber: m.accountNumber,
+        logoUrl: m.logoUrl || '',
+        logoComponent: base?.logoComponent,
+        customIcon: base?.customIcon,
+        lightBg: base?.lightBg || 'bg-blue-50/70',
+        borderActive: base?.borderActive || 'border-blue-500',
+        ringColor: base?.ringColor || 'ring-blue-500/15',
+        badgeColor: base?.badgeColor || 'bg-blue-600',
+        iconBg: base?.iconBg || 'bg-blue-600',
+        iconColor: base?.iconColor || 'text-white',
+      };
+    });
+    return [...cod, ...dynamicCards];
+  }, [dynamicMethods]);
 
   const shippingCost = formData.district === 'Dhaka' ? 120 : 200;
   const grandTotal = cartSubtotal + shippingCost;
@@ -559,7 +600,7 @@ export const CheckoutPage: React.FC = () => {
 
             {/* Payment Method Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {PAYMENT_METHODS.map((pay) => {
+              {mergedPaymentMethods.map((pay: any) => {
                 const isSelected = formData.paymentMethod === pay.id;
                 const LogoC = pay.logoComponent;
                 const IconC = pay.customIcon;
@@ -581,10 +622,12 @@ export const CheckoutPage: React.FC = () => {
                     )}
 
                     <div className="flex items-center gap-3">
-                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm ${
-                        isSelected ? pay.iconBg : 'bg-slate-100'
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden ${
+                        pay.logoUrl ? 'bg-white border border-slate-200 p-1' : isSelected ? pay.iconBg : 'bg-slate-100'
                       }`}>
-                        {LogoC ? (
+                        {pay.logoUrl ? (
+                          <img src={pay.logoUrl} alt={pay.label} className="w-full h-full object-contain" />
+                        ) : LogoC ? (
                           <LogoC className="w-7 h-7" />
                         ) : IconC ? (
                           <IconC className={`w-5 h-5 ${isSelected ? pay.iconColor : 'text-slate-500'}`} />
