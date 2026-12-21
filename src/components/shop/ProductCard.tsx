@@ -151,9 +151,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         )}
       </div>
 
-      {/* Product Image Section - Ultra-wide & Large Footprint */}
+      {/* Product Image Section - Full-bleed edge-to-edge */}
       <div
-        className="w-full aspect-square rounded-2xl overflow-hidden mb-3.5 bg-gradient-to-b from-slate-50/95 via-slate-50/40 to-white border border-slate-100 flex items-center justify-center p-1 sm:p-1.5 relative group/img"
+        className="-mx-3.5 -mt-3.5 sm:-mx-4 sm:-mt-4 aspect-square rounded-t-2xl overflow-hidden mb-3.5 bg-slate-50 border-b border-slate-100 flex items-center justify-center p-0 relative group/img"
         style={{
           transform: tilt.isHovered ? 'translateZ(20px)' : 'translateZ(0px)',
         }}
@@ -165,7 +165,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
           }}
-          className="w-full h-full object-contain transform group-hover/img:scale-106 transition-transform duration-500 ease-out select-none drop-shadow-xs max-h-full max-w-full p-0.5"
+          className="w-full h-full object-cover transform group-hover/img:scale-105 transition-transform duration-500 ease-out select-none"
           loading="lazy"
         />
         {/* Subtle quick view hover indicator */}

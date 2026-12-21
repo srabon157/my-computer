@@ -105,7 +105,7 @@ export const ProductDetailPage: React.FC = () => {
         
         {/* Left Column: High-Res Interactive Gallery */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-50 p-6 border border-slate-200 flex items-center justify-center relative group">
+          <div className="w-full aspect-square rounded-2xl overflow-hidden bg-slate-50 p-0 border border-slate-200 flex items-center justify-center relative group">
             <img
               src={resolveImageUrl(images[selectedImg] || images[0])}
               alt={product.name}
@@ -113,7 +113,7 @@ export const ProductDetailPage: React.FC = () => {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
               }}
-              className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
 
             {/* Badges */}

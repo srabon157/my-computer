@@ -246,7 +246,7 @@ export const EzvizCameraShowcase: React.FC = () => {
                 </div>
 
                 {/* Camera Image Preview */}
-                <div className="relative aspect-square rounded-2xl bg-gradient-to-b from-slate-50/95 via-slate-50/40 to-white overflow-hidden flex items-center justify-center p-1 sm:p-1.5 mb-3 border border-slate-200 group-hover:border-orange-300 transition-colors">
+                <div className="relative -mx-4 aspect-square bg-slate-50 overflow-hidden flex items-center justify-center p-0 mb-3 border-y border-slate-100 group-hover:border-orange-200 transition-colors">
                   <img
                     src={resolveImageUrl(product.images[0])}
                     alt={product.name}
@@ -254,7 +254,7 @@ export const EzvizCameraShowcase: React.FC = () => {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
                     }}
-                    className="w-full h-full object-contain group-hover:scale-106 transition-transform duration-500 drop-shadow-xs max-h-full max-w-full p-0.5"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />
 

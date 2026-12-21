@@ -35,8 +35,8 @@ export const ProductDetailModal: React.FC = () => {
         </button>
 
         {/* Gallery */}
-        <div className="md:w-1/2 p-6 bg-slate-50 flex flex-col items-center justify-center">
-          <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden mb-4 bg-white p-2 flex items-center justify-center border border-slate-200">
+        <div className="md:w-1/2 p-4 sm:p-5 bg-slate-50 flex flex-col items-center justify-center">
+          <div className="w-full aspect-square rounded-2xl overflow-hidden mb-3 bg-white p-0 flex items-center justify-center border border-slate-200">
             <img
               src={resolveImageUrl(product.images[selectedImgIdx] || product.images[0])}
               alt={product.name}
@@ -44,7 +44,7 @@ export const ProductDetailModal: React.FC = () => {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
               }}
-              className="w-full h-full object-contain"
+              className="w-full h-full object-cover"
             />
           </div>
 

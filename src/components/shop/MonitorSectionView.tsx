@@ -61,12 +61,12 @@ export const MonitorSectionView: React.FC<MonitorSectionViewProps> = () => {
             >
               <div
                 onClick={() => openProductDetail(p.id)}
-                className="relative h-44 sm:h-48 w-full p-2.5 flex items-center justify-center bg-slate-50/70 overflow-hidden cursor-pointer"
+                className="relative h-56 sm:h-64 w-full p-0 flex items-center justify-center bg-slate-50 overflow-hidden cursor-pointer border-b border-slate-100"
               >
                 <img
                   src={resolveImageUrl(p.images?.[0] || (p as any).image)}
                   alt={p.name}
-                  className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                   onError={(e) => {
                     const target = e.currentTarget;

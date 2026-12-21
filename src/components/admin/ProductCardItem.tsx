@@ -305,7 +305,7 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
         </div>
 
         {/* Product Image with Direct Hover Replace Button */}
-        <div className="relative w-full aspect-square bg-gradient-to-b from-slate-50/95 via-slate-50/40 to-white rounded-2xl overflow-hidden mb-3.5 border border-slate-100 flex items-center justify-center p-1 sm:p-1.5 group/img">
+        <div className="relative -mx-3.5 sm:-mx-4 aspect-square bg-slate-50 overflow-hidden mb-3.5 border-y border-slate-100 flex items-center justify-center p-0 group/img">
           <img
             src={resolveImageUrl(image)}
             alt={product.name}
@@ -313,7 +313,7 @@ export const ProductCardItem: React.FC<ProductCardItemProps> = ({
               e.currentTarget.onerror = null;
               e.currentTarget.src = DEFAULT_PLACEHOLDER_IMAGE;
             }}
-            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105 select-none drop-shadow-xs max-h-full max-w-full p-0.5"
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 select-none"
           />
 
           {uploadingImage && (
