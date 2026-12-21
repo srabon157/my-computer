@@ -91,22 +91,20 @@ export const PaymentSettings: React.FC = () => {
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      addToast('File Too Large', 'Please select a logo image under 2MB', 'warning');
+      return;
+    }
     setUploadingLogo(true);
     try {
-      const fd = new FormData();
-      fd.append('image', file);
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: fd,
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read image file'));
+        reader.readAsDataURL(file);
       });
-      const data = await res.json();
-      if (res.ok && data.success && data.url) {
-        setForm(prev => ({ ...prev, logoUrl: data.url }));
-        addToast('Logo Uploaded', 'Payment logo uploaded successfully');
-      } else {
-        throw new Error(data.error || 'Logo upload failed');
-      }
+      setForm(prev => ({ ...prev, logoUrl: dataUrl }));
+      addToast('Logo Ready', 'Logo preview updated. Click Save Changes to apply.');
     } catch (err: any) {
       addToast('Upload Failed', err.message, 'warning');
     } finally {
