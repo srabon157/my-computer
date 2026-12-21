@@ -150,16 +150,6 @@ export const FilterSidebar: React.FC = () => {
             className="rounded text-purple-600 focus:ring-purple-500 w-4 h-4"
           />
         </label>
-
-        <label className="flex items-center justify-between cursor-pointer py-1">
-          <span className="font-bold text-slate-800">0% EMI Available</span>
-          <input
-            type="checkbox"
-            checked={filters.emiOnly}
-            onChange={e => setFilters(prev => ({ ...prev, emiOnly: e.target.checked }))}
-            className="rounded text-blue-600 focus:ring-blue-500 w-4 h-4"
-          />
-        </label>
       </div>
     </aside>
   );

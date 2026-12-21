@@ -135,7 +135,7 @@ export const ProductDetailModal: React.FC = () => {
               }}
               className="w-full bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 font-bold text-xs py-2.5 rounded-xl transition-all"
             >
-              View Full Details & Bank EMI Breakdown
+              View Full Details &amp; Specifications
             </button>
           </div>
         </div>

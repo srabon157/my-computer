@@ -833,16 +833,37 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
 
               {/* Technical Specifications Sections Builder */}
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h5 className="font-bold text-slate-900 text-xs uppercase tracking-wider">
                     Full Technical Specification Table Builder
                   </h5>
 
-                  {/* Add New Section */}
-                  <div className="flex items-center gap-2">
+                  {/* Add New Section + Quick Template */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForm(prev => ({
+                          ...prev,
+                          specifications: {
+                            ...prev.specifications,
+                            'Basic Information': prev.specifications['Basic Information'] || [
+                              { label: 'Brand', value: prev.brand || '' },
+                              { label: 'Model', value: prev.model || prev.name || '' },
+                              { label: 'Series', value: '' },
+                              { label: 'Color', value: '' },
+                              { label: 'Warranty', value: prev.warranty || '1 Year Official Warranty' },
+                            ],
+                          },
+                        }));
+                      }}
+                      className="bg-blue-50 text-blue-700 border border-blue-200 font-bold text-xs px-3 py-1.5 rounded-lg hover:bg-blue-100 cursor-pointer"
+                    >
+                      + Basic Info Template
+                    </button>
                     <input
                       type="text"
-                      placeholder="New Section Name (e.g. Audio Drivers)"
+                      placeholder="New Section Name (e.g. Display)"
                       value={newSpecSection}
                       onChange={e => setNewSpecSection(e.target.value)}
                       className="p-1.5 rounded-lg border border-slate-300 text-xs bg-slate-50"

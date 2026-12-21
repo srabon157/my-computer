@@ -84,8 +84,8 @@ export const Footer: React.FC = () => {
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">0% EMI Available</h4>
-                  <p className="text-[11px] text-slate-700 font-semibold">18+ Partner Banks</p>
+                  <h4 className="font-extrabold text-slate-950 text-xs sm:text-sm">Cash on Delivery</h4>
+                  <p className="text-[11px] text-slate-700 font-semibold">Pay After Checking</p>
                 </div>
               </div>
 

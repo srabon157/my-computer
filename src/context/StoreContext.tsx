@@ -261,6 +261,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             category: p.category || 'camera',
             categoryName: p.categoryName || (p.category || 'camera').toUpperCase(),
             subcategory: p.subcategory || '',
+            description: p.description || '',
             badge: p.badge || '',
             regularPrice: Number(p.regularPrice || p.price || 0),
             discountPrice: Number(p.discountPrice || p.salePrice || p.price || 0),

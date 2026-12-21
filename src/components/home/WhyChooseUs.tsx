@@ -7,7 +7,7 @@ const trustCards = [
   { icon: Award, title: 'Official Warranty', desc: 'Official brand replacement & service warranty across Bangladesh.', color: 'text-amber-500 bg-amber-50' },
   { icon: Truck, title: 'Superfast Delivery', desc: '24-hour delivery inside Dhaka metro & 48-hour all over BD.', color: 'text-orange-500 bg-orange-50' },
   { icon: DollarSign, title: 'Cash on Delivery', desc: 'Pay cash upon inspecting your product at your doorstep.', color: 'text-emerald-500 bg-emerald-50' },
-  { icon: CreditCard, title: '0% EMI Support', desc: 'Flexible 3 to 36 months EMI with 30+ major Bangladeshi banks.', color: 'text-purple-500 bg-purple-50' },
+  { icon: CreditCard, title: 'Easy Replacement', desc: '7-day quick replacement guarantee for factory defects.', color: 'text-purple-500 bg-purple-50' },
   { icon: Lock, title: 'Secure Payment', desc: 'SSLCommerz, bKash, Nagad, Visa & Mastercard encrypted checkout.', color: 'text-cyan-500 bg-cyan-50' },
   { icon: Tag, title: 'Best Price Guarantee', desc: 'Unbeatable competitive prices for laptops & PC components.', color: 'text-rose-500 bg-rose-50' },
   { icon: Headset, title: 'Expert Support', desc: 'Dedicated technical assistance from custom PC specialists.', color: 'text-indigo-500 bg-indigo-50' }

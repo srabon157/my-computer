@@ -13,9 +13,9 @@ import {
   CheckCircle,
   ChevronRight,
   Zap,
-  CreditCard,
   RotateCcw,
-  Building2
+  Building2,
+  MessageCircleQuestion
 } from 'lucide-react';
 
 export const ProductDetailPage: React.FC = () => {
@@ -39,19 +39,47 @@ export const ProductDetailPage: React.FC = () => {
 
   const [selectedImg, setSelectedImg] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'specs' | 'emi' | 'warranty' | 'reviews'>('specs');
+  const [activeTab, setActiveTab] = useState<'specs' | 'details' | 'qa' | 'reviews'>('specs');
+  const [showAllSpecs, setShowAllSpecs] = useState(false);
 
   const inWish = isInWishlist(product.id);
   const displayPrice = product.discountPrice || product.regularPrice || (product as any).price || 0;
 
-  // Calculate Bank EMI options
-  const emiOptions = [
-    { bank: 'City Bank (Amex)', m3: Math.round(displayPrice / 3), m6: Math.round(displayPrice / 6), m12: Math.round(displayPrice / 12) },
-    { bank: 'BRAC Bank', m3: Math.round(displayPrice / 3), m6: Math.round(displayPrice / 6), m12: Math.round(displayPrice / 12) },
-    { bank: 'Eastern Bank (EBL)', m3: Math.round(displayPrice / 3), m6: Math.round(displayPrice / 6), m12: Math.round(displayPrice / 12) },
-    { bank: 'Standard Chartered', m3: Math.round(displayPrice / 3), m6: Math.round(displayPrice / 6), m12: Math.round(displayPrice / 12) },
-    { bank: 'Dutch-Bangla Bank', m3: Math.round(displayPrice / 3), m6: Math.round(displayPrice / 6), m12: Math.round(displayPrice / 12) }
-  ];
+  // Flatten all specification rows cleanly for the 2-column table (with Basic Info fallback)
+  const specRows: Array<{ label: string; value: string; section?: string }> = [];
+  if (product.specifications && Object.keys(product.specifications).length > 0) {
+    Object.entries(product.specifications).forEach(([section, items]) => {
+      if (Array.isArray(items)) {
+        items.forEach((item: any) => {
+          if (item && (item.label || item.key) && item.value) {
+            specRows.push({
+              label: String(item.label || item.key),
+              value: String(item.value),
+              section,
+            });
+          }
+        });
+      } else if (items !== undefined && items !== null && String(items).trim()) {
+        specRows.push({ label: section, value: String(items) });
+      }
+    });
+  }
+
+  // Always ensure core basic info appears if specs table is empty
+  if (specRows.length === 0) {
+    if (product.brand) specRows.push({ label: 'Brand', value: product.brand });
+    specRows.push({ label: 'Model', value: (product as any).model || product.name });
+    if (product.categoryName || product.category) {
+      specRows.push({ label: 'Category', value: product.categoryName || product.category });
+    }
+    specRows.push({ label: 'Availability', value: product.stockStatus || 'In Stock' });
+    (product.shortSpecs || []).forEach((s, idx) => {
+      specRows.push({ label: `Specification ${idx + 1}`, value: s });
+    });
+    specRows.push({ label: 'Warranty', value: product.warranty || '1 Year Official Brand Warranty' });
+  }
+
+  const visibleSpecRows = showAllSpecs ? specRows : specRows.slice(0, 12);
 
   const images = (product.images && product.images.length > 0)
     ? product.images
@@ -205,13 +233,6 @@ export const ProductDetailPage: React.FC = () => {
                   Net Payable Amount • Inclusive of All Applicable BD Taxes
                 </p>
               </div>
-
-              {displayPrice >= 10000 && (
-                <div className="px-4 py-2.5 rounded-xl bg-white text-slate-800 text-xs font-extrabold border border-slate-300 shadow-xs flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-blue-600" />
-                  <span>EMI from ৳{Math.round(displayPrice / 12).toLocaleString()}/mo</span>
-                </div>
-              )}
             </div>
 
             {/* Key Specifications Bullet Points */}
@@ -323,132 +344,123 @@ export const ProductDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabbed Technical Details & EMI Section */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div className="flex space-x-3 border-b border-slate-200 pb-4 overflow-x-auto no-scrollbar">
+      {/* Tabbed Specifications, Details, Q&A & Review Section */}
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-4 overflow-x-auto no-scrollbar">
           <button
+            type="button"
             onClick={() => setActiveTab('specs')}
-            className={`px-5 py-2.5 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
-              activeTab === 'specs' 
-                ? 'bg-blue-600 text-white shadow-sm' 
-                : 'text-slate-700 font-bold hover:bg-slate-100 border border-slate-200'
+            className={`px-5 py-2.5 rounded-xl text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'specs'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-700 font-bold bg-slate-50 hover:bg-slate-100 border border-slate-200'
             }`}
           >
-            Technical Specifications
+            Specifications
           </button>
 
           <button
-            onClick={() => setActiveTab('emi')}
-            className={`px-5 py-2.5 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
-              activeTab === 'emi' 
-                ? 'bg-blue-600 text-white shadow-sm' 
-                : 'text-slate-700 font-bold hover:bg-slate-100 border border-slate-200'
+            type="button"
+            onClick={() => setActiveTab('details')}
+            className={`px-5 py-2.5 rounded-xl text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'details'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-700 font-bold bg-slate-50 hover:bg-slate-100 border border-slate-200'
             }`}
           >
-            0% Bank EMI Breakdown
+            Details
           </button>
 
           <button
-            onClick={() => setActiveTab('warranty')}
-            className={`px-5 py-2.5 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
-              activeTab === 'warranty' 
-                ? 'bg-blue-600 text-white shadow-sm' 
-                : 'text-slate-700 font-bold hover:bg-slate-100 border border-slate-200'
+            type="button"
+            onClick={() => setActiveTab('qa')}
+            className={`px-5 py-2.5 rounded-xl text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'qa'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-700 font-bold bg-slate-50 hover:bg-slate-100 border border-slate-200'
             }`}
           >
-            Warranty &amp; Service Policy
+            Q&amp;A ({product.questions?.length || 0})
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('reviews')}
-            className={`px-5 py-2.5 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
-              activeTab === 'reviews' 
-                ? 'bg-blue-600 text-white shadow-sm' 
-                : 'text-slate-700 font-bold hover:bg-slate-100 border border-slate-200'
+            className={`px-5 py-2.5 rounded-xl text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'reviews'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-700 font-bold bg-slate-50 hover:bg-slate-100 border border-slate-200'
             }`}
           >
-            Customer Reviews ({product.reviews?.length || 0})
+            Review ({product.reviews?.length || 0})
           </button>
         </div>
 
-        {/* Tab 1: Technical Specifications */}
+        {/* Tab 1: Specifications Table */}
         {activeTab === 'specs' && (
-          <div className="py-6 space-y-6">
-            {product.specifications && Object.keys(product.specifications).length > 0 ? (
-              Object.entries(product.specifications).map(([section, items]) => (
-                <div key={section} className="space-y-3">
-                  <h3 className="font-black text-sm text-blue-700 uppercase tracking-wider">{section}</h3>
-                  <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden text-xs">
-                    {Array.isArray(items) ? (
-                      items.map((item: any, idx: number) => (
-                        <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 p-3.5 bg-slate-50/60 hover:bg-slate-50 transition-colors">
-                          <span className="font-extrabold text-slate-800">{item.label || item.key}</span>
-                          <span className="sm:col-span-2 font-medium text-slate-900 mt-1 sm:mt-0">{item.value}</span>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="p-3.5 bg-slate-50/60 text-slate-800">{String(items)}</div>
-                    )}
+          <div className="pt-5 space-y-5">
+            <div className="border border-slate-200 rounded-2xl overflow-hidden text-xs sm:text-[13px]">
+              <div className="divide-y divide-slate-200">
+                {visibleSpecRows.map((row, idx) => (
+                  <div
+                    key={`${row.label}-${idx}`}
+                    className={`grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 px-4 py-3 ${
+                      idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'
+                    }`}
+                  >
+                    <span className="font-bold text-slate-800">{row.label}</span>
+                    <span className="sm:col-span-2 font-medium text-slate-900 break-words">
+                      {row.value}
+                    </span>
                   </div>
-                </div>
-              ))
-            ) : (
-              <div className="space-y-3">
-                <h3 className="font-black text-sm text-blue-700 uppercase tracking-wider">Product Features</h3>
-                <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden text-xs">
-                  {shortSpecs.map((spec, idx) => (
-                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 p-3.5 bg-slate-50/60">
-                      <span className="font-extrabold text-slate-800">Feature #{idx + 1}</span>
-                      <span className="sm:col-span-2 font-medium text-slate-900 mt-1 sm:mt-0">{spec}</span>
-                    </div>
-                  ))}
-                </div>
+                ))}
+              </div>
+            </div>
+
+            {specRows.length > 12 && (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllSpecs(prev => !prev)}
+                  className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-xs"
+                >
+                  {showAllSpecs
+                    ? 'Show Less'
+                    : `Show Additional Information (${specRows.length - 12} more)`}
+                </button>
               </div>
             )}
           </div>
         )}
 
-        {/* Tab 2: 0% Bank EMI Breakdown */}
-        {activeTab === 'emi' && (
-          <div className="py-6 space-y-5">
-            <div className="p-4 rounded-2xl bg-blue-50/80 border border-blue-200 text-xs text-slate-700 space-y-1">
-              <p className="font-bold text-slate-900">
-                0% Interest Equal Monthly Installments (EMI) Available
-              </p>
-              <p>
-                Eligible on purchases above ৳10,000 using credit cards issued by our partner banks. Choose from 3, 6, or 12 months tenures during in-store or online checkout.
-              </p>
+        {/* Tab 2: Details & Warranty Policy */}
+        {activeTab === 'details' && (
+          <div className="py-6 space-y-6 text-xs sm:text-sm text-slate-700">
+            <div className="space-y-2">
+              <h3 className="font-black text-base text-slate-950">Product Details</h3>
+              {product.description ? (
+                <p className="leading-relaxed whitespace-pre-line text-slate-800">
+                  {product.description}
+                </p>
+              ) : (
+                <p className="leading-relaxed text-slate-600">
+                  {product.name} — 100% genuine product available at My Computer BD with official warranty support and nationwide delivery.
+                </p>
+              )}
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left border border-slate-200 rounded-2xl overflow-hidden">
-                <thead className="bg-slate-100 text-slate-950 uppercase font-black">
-                  <tr>
-                    <th className="p-3.5">Partner Bank</th>
-                    <th className="p-3.5">3 Months Plan</th>
-                    <th className="p-3.5">6 Months Plan</th>
-                    <th className="p-3.5">12 Months Plan</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 font-medium text-slate-800">
-                  {emiOptions.map((opt, i) => (
-                    <tr key={i} className="hover:bg-slate-50/80">
-                      <td className="p-3.5 font-bold text-blue-700">{opt.bank}</td>
-                      <td className="p-3.5">৳{opt.m3.toLocaleString()}/mo</td>
-                      <td className="p-3.5">৳{opt.m6.toLocaleString()}/mo</td>
-                      <td className="p-3.5 font-bold text-orange-600">৳{opt.m12.toLocaleString()}/mo</td>
-                    </tr>
+            {shortSpecs.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="font-bold text-sm text-slate-900">Key Highlights</h4>
+                <ul className="space-y-1.5 list-disc pl-5 text-slate-800">
+                  {shortSpecs.map((spec, idx) => (
+                    <li key={idx}>{spec}</li>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+                </ul>
+              </div>
+            )}
 
-        {/* Tab 3: Warranty & Return Policy */}
-        {activeTab === 'warranty' && (
-          <div className="py-6 space-y-6 text-xs text-slate-700">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs">
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                 <ShieldCheck className="w-6 h-6 text-blue-600" />
                 <h4 className="font-bold text-sm text-slate-950">100% Genuine Tech</h4>
@@ -469,10 +481,39 @@ export const ProductDetailPage: React.FC = () => {
                 <Building2 className="w-6 h-6 text-purple-600" />
                 <h4 className="font-bold text-sm text-slate-950">Authorized Service</h4>
                 <p className="leading-relaxed">
-                  Official RMA service centers available in Dhaka (Multiplan &amp; IDB), Chattogram, and Sylhet for fast warranty repairs.
+                  Official RMA service centers available for fast warranty support and repairs.
                 </p>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Tab 3: Q&A */}
+        {activeTab === 'qa' && (
+          <div className="py-6 space-y-4">
+            {(!product.questions || product.questions.length === 0) ? (
+              <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500 space-y-2">
+                <MessageCircleQuestion className="w-8 h-8 text-slate-300 mx-auto" />
+                <p className="font-bold text-slate-800">No questions asked yet.</p>
+                <p>Have a question about {product.name}? Contact us on WhatsApp (01400523305) for instant support.</p>
+              </div>
+            ) : (
+              product.questions.map(q => (
+                <div key={q.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-900">Q: {q.question}</span>
+                    <span className="text-slate-400">{q.date}</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500">Asked by {q.userName}</div>
+                  {q.answer && (
+                    <div className="pt-2 border-t border-slate-200 text-slate-800">
+                      <span className="font-bold text-blue-700">A: </span>
+                      {q.answer}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         )}
 
@@ -483,7 +524,7 @@ export const ProductDetailPage: React.FC = () => {
               <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500 space-y-2">
                 <Star className="w-8 h-8 text-slate-300 mx-auto" />
                 <p className="font-bold text-slate-800">No customer reviews yet.</p>
-                <p>Be the first verified customer to share your experience with this hardware.</p>
+                <p>Be the first verified customer to share your experience with this product.</p>
               </div>
             ) : (
               product.reviews.map(r => (

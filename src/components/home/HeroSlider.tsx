@@ -189,7 +189,7 @@ export const HeroSlider: React.FC = () => {
               </div>
               <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white/90 border border-slate-200 shadow-xs hover:border-blue-300 transition-colors">
                 <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
-                <span className="text-[11px]">{language === 'EN' ? '0% EMI Facility' : 'সহজ ইএমআই সুবিধা'}</span>
+                <span className="text-[11px]">{language === 'EN' ? 'Cash on Delivery' : 'ক্যাশ অন ডেলিভারি'}</span>
               </div>
             </div>
 
