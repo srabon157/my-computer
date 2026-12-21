@@ -6,6 +6,7 @@ import { Order, type IOrderItem, type OrderStatus } from '../models/Order.ts';
 import { Product } from '../models/Product.ts';
 import { getNextOrderId } from '../models/Counter.ts';
 import { getDeliveryCharge } from '../utils/delivery.ts';
+import { sendNewOrderAdminEmail, sendOrderConfirmedCustomerEmail } from '../utils/email.ts';
 import { verifyAdminToken } from '../middleware/auth.ts';
 import { PRODUCTS } from '../../src/data/mockData.ts';
 
@@ -149,6 +150,15 @@ ordersRouter.post('/', async (req: Request, res: Response) => {
       res.status(400).json({
         success: false,
         message: 'A valid Bangladeshi mobile phone number is required (e.g. 017xxxxxxxx or 018xxxxxxxx).',
+      });
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!customerEmail || typeof customerEmail !== 'string' || !emailRegex.test(customerEmail.trim())) {
+      res.status(400).json({
+        success: false,
+        message: 'A valid email address is required to place an order.',
       });
       return;
     }
@@ -306,12 +316,16 @@ ordersRouter.post('/', async (req: Request, res: Response) => {
       }
     }
 
+    // Send new order notification email to admin (salesmycomputer2025@gmail.com)
+    const emailResult = await sendNewOrderAdminEmail(savedOrder);
+
     res.status(201).json({
       success: true,
       message: 'অর্ডার সফলভাবে গ্রহণ করা হয়েছে!',
       orderId: savedOrder.orderId || orderId,
       insertedId: savedOrder._id || orderId,
       order: savedOrder,
+      adminEmailSent: emailResult.sent,
     });
   } catch (error: any) {
     console.error('[Orders POST Error]:', error);
@@ -511,6 +525,12 @@ const handleUpdateOrderStatus = async (req: Request, res: Response) => {
       return;
     }
 
+    // Track previous status so we only send confirmation email once when newly Confirmed
+    const existingLocal = getLocalOrders().find(
+      (o: any) => o.orderId === id || o.orderId?.toLowerCase() === id.toLowerCase() || o._id === id
+    );
+    let previousStatus: string | undefined = existingLocal?.orderStatus;
+
     // Update in local database
     const updatedLocal = updateLocalOrderStatus(id, orderStatus, paymentStatus);
 
@@ -524,6 +544,7 @@ const handleUpdateOrderStatus = async (req: Request, res: Response) => {
         });
 
         if (order) {
+          previousStatus = order.orderStatus;
           if (orderStatus === 'Cancelled' && order.orderStatus !== 'Cancelled') {
             for (const item of order.items) {
               await Product.findOneAndUpdate(
@@ -570,7 +591,17 @@ const handleUpdateOrderStatus = async (req: Request, res: Response) => {
 
     const result = updatedMongo || updatedLocal;
     if (result) {
-      res.json({ success: true, message: 'Order status updated successfully', order: result });
+      let customerEmailSent = false;
+      if (orderStatus === 'Confirmed' && previousStatus !== 'Confirmed') {
+        const emailResult = await sendOrderConfirmedCustomerEmail(result);
+        customerEmailSent = emailResult.sent;
+      }
+      res.json({
+        success: true,
+        message: 'Order status updated successfully',
+        order: result,
+        customerEmailSent,
+      });
       return;
     }
 

@@ -210,6 +210,16 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email.trim() || !emailRegex.test(formData.email.trim())) {
+      setErrorMessage(
+        language === 'EN'
+          ? 'Please enter a valid email address (required to place an order).'
+          : 'অর্ডার করতে অবশ্যই একটি সঠিক ইমেইল ঠিকানা (Gmail/Email) দিন।'
+      );
+      return;
+    }
+
     if (!formData.address.trim() || formData.address.trim().length < 5) {
       setErrorMessage(
         language === 'EN'
@@ -505,15 +515,19 @@ export const CheckoutPage: React.FC = () => {
               {/* Email */}
               <div className="sm:col-span-2">
                 <label className="block font-bold text-slate-700 mb-1.5">
-                  Email Address (ইমেইল ঠিকানা) <span className="text-slate-400 font-normal">(Optional)</span>
+                  Email Address (ইমেইল ঠিকানা) <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="email"
-                  placeholder="name@example.com"
+                  required
+                  placeholder="example@gmail.com"
                   value={formData.email}
                   onChange={e => setFormData({ ...formData, email: e.target.value })}
                   className="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium min-h-[44px]"
                 />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  অর্ডার কনফার্মেশন এই ইমেইলে পাঠানো হবে। (Required)
+                </p>
               </div>
 
               {/* District */}
