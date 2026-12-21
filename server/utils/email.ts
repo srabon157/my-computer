@@ -42,17 +42,19 @@ function getSenderAddress(): string {
 
 function buildItemsTableRows(items: any[]): string {
   if (!Array.isArray(items) || items.length === 0) {
-    return '<tr><td colspan="3" style="padding:10px;border-bottom:1px solid #e2e8f0;">No items</td></tr>';
+    return '<tr><td colspan="4" style="padding:10px;border-bottom:1px solid #e2e8f0;">No items</td></tr>';
   }
   return items
     .map((item) => {
       const name = String(item.name || 'Product');
       const qty = Number(item.quantity || 1);
-      const subtotal = Number(item.subtotal || Number(item.unitPrice || 0) * qty);
+      const unitPrice = Number(item.unitPrice || 0);
+      const subtotal = Number(item.subtotal || unitPrice * qty);
       return `
         <tr>
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:13px;">${name}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;font-size:13px;text-align:center;">${qty}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;font-size:13px;text-align:right;">৳${unitPrice.toLocaleString()}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:13px;text-align:right;font-weight:700;">৳${subtotal.toLocaleString()}</td>
         </tr>
       `;
@@ -100,6 +102,7 @@ export async function sendNewOrderAdminEmail(order: any): Promise<{ sent: boolea
               <tr style="background:#f8fafc;">
                 <th style="padding:10px 12px;text-align:left;font-size:12px;color:#475569;">Product</th>
                 <th style="padding:10px 12px;text-align:center;font-size:12px;color:#475569;">Qty</th>
+                <th style="padding:10px 12px;text-align:right;font-size:12px;color:#475569;">Unit Price</th>
                 <th style="padding:10px 12px;text-align:right;font-size:12px;color:#475569;">Subtotal</th>
               </tr>
             </thead>
@@ -174,6 +177,7 @@ export async function sendOrderConfirmedCustomerEmail(order: any): Promise<{ sen
               <tr style="background:#f8fafc;">
                 <th style="padding:10px 12px;text-align:left;font-size:12px;color:#475569;">Product</th>
                 <th style="padding:10px 12px;text-align:center;font-size:12px;color:#475569;">Qty</th>
+                <th style="padding:10px 12px;text-align:right;font-size:12px;color:#475569;">Unit Price</th>
                 <th style="padding:10px 12px;text-align:right;font-size:12px;color:#475569;">Subtotal</th>
               </tr>
             </thead>

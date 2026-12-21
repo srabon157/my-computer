@@ -592,15 +592,18 @@ const handleUpdateOrderStatus = async (req: Request, res: Response) => {
     const result = updatedMongo || updatedLocal;
     if (result) {
       let customerEmailSent = false;
+      let customerEmailReason: string | undefined;
       if (orderStatus === 'Confirmed' && previousStatus !== 'Confirmed') {
         const emailResult = await sendOrderConfirmedCustomerEmail(result);
         customerEmailSent = emailResult.sent;
+        customerEmailReason = emailResult.reason;
       }
       res.json({
         success: true,
         message: 'Order status updated successfully',
         order: result,
         customerEmailSent,
+        customerEmailReason,
       });
       return;
     }

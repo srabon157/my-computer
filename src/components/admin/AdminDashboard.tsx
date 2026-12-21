@@ -591,7 +591,19 @@ export const AdminDashboard: React.FC = () => {
         if (selectedOrder && selectedOrder.orderId === orderId) {
           setSelectedOrder({ ...selectedOrder, orderStatus: newStatus });
         }
-        addToast('Status Updated!', `Order ${orderId} marked as ${newStatus}`);
+        if (newStatus === 'Confirmed') {
+          if (data.customerEmailSent) {
+            addToast('Order Confirmed & Email Sent!', `Confirmation email sent to customer for ${orderId}.`);
+          } else {
+            addToast(
+              'Status Updated (Email Not Sent)',
+              `Order ${orderId} confirmed, but email was skipped: ${data.customerEmailReason || 'SMTP not configured on server'}`,
+              'warning'
+            );
+          }
+        } else {
+          addToast('Status Updated!', `Order ${orderId} marked as ${newStatus}`);
+        }
         fetchStats();
       } else {
         throw new Error(data.error || 'Failed to update order status');
