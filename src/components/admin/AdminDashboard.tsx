@@ -274,15 +274,30 @@ export const AdminDashboard: React.FC = () => {
     setLoginError(null);
 
     try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: loginIdentifier,
-          email: loginIdentifier,
-          password: loginPassword,
-        }),
-      });
+      let res: Response;
+      try {
+        res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: loginIdentifier,
+            email: loginIdentifier,
+            password: loginPassword,
+          }),
+        });
+      } catch {
+        // Retry once in case backend is waking up from cold start
+        await new Promise(r => setTimeout(r, 1500));
+        res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: loginIdentifier,
+            email: loginIdentifier,
+            password: loginPassword,
+          }),
+        });
+      }
       const data = await res.json();
 
       if (!res.ok || !data.success) {
