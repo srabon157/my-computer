@@ -50,6 +50,11 @@ const healthCheckHandler = (_req: Request, res: Response) => {
     status: 'ok',
     service: 'My Computer E-Commerce Backend API',
     databaseConnected: isDbConnected(),
+    emailConfigured: Boolean(
+      (process.env.EMAIL_USER?.trim() || process.env.SMTP_USER?.trim()) &&
+      (process.env.EMAIL_PASS?.trim() || process.env.SMTP_PASS?.trim())
+    ),
+    adminOrderEmail: process.env.ADMIN_ORDER_EMAIL?.trim() || 'salesmycomputer2025@gmail.com',
     timestamp: new Date().toISOString(),
   });
 };
