@@ -41,3 +41,5 @@ dist/
 .gemini/
 .antigravity-ide/
 >>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
+.vercel
+.env*
