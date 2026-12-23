@@ -1,7 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
+<<<<<<< HEAD
 import { openQuotationDocument } from '../../utils/quotationPrint';
+=======
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
 import { PRODUCTS } from '../../data/mockData';
 import type { Product } from '../../types';
 import {
@@ -245,6 +248,7 @@ export const CCBuilderPage: React.FC = () => {
     addToast('CC Package Added!', `${selectedCount} component(s) added to your cart.`);
   };
 
+<<<<<<< HEAD
   const handlePrintQuotation = () => {
     const items = selectedEntries.map(([slotId, item]) => {
       const slot = CC_SLOTS.find(s => s.id === slotId);
@@ -263,6 +267,8 @@ export const CCBuilderPage: React.FC = () => {
     });
   };
 
+=======
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
   const openPicker = (slotId: string, subOptionId: string, subOptionLabel: string) => {
     setDrawerState({ slotId, subOptionId, subOptionLabel });
     setSearchQuery('');
@@ -332,7 +338,11 @@ export const CCBuilderPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
+<<<<<<< HEAD
                   onClick={handlePrintQuotation}
+=======
+                  onClick={() => window.print()}
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
                   className="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white border border-white/10 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />

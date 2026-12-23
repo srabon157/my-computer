@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Logs
 logs
 *.log
@@ -30,3 +31,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+=======
+﻿node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.vscode/
+.gemini/
+.antigravity-ide/
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470

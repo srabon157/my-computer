@@ -170,6 +170,7 @@ export const CheckoutPage: React.FC = () => {
   const grandTotal = cartSubtotal + shippingCost;
   const isMFSSelected = formData.paymentMethod !== 'Cash on Delivery';
 
+<<<<<<< HEAD
   const activePaymentMethod: any = React.useMemo(() => {
     return mergedPaymentMethods.find(
       (m: any) => String(m.id).toLowerCase() === String(formData.paymentMethod).toLowerCase()
@@ -178,6 +179,8 @@ export const CheckoutPage: React.FC = () => {
 
   const activeAccountNumber = activePaymentMethod?.accountNumber || OFFICIAL_PAYMENT_NUMBER;
 
+=======
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
   const validateBdPhone = (phone: string): boolean => {
     const clean = phone.replace(/[\s-]/g, '');
     return /^(?:\+88|88)?01[3-9]\d{8}$/.test(clean);
@@ -185,7 +188,11 @@ export const CheckoutPage: React.FC = () => {
 
   const handleCopyNumber = () => {
     try {
+<<<<<<< HEAD
       navigator.clipboard.writeText(activeAccountNumber);
+=======
+      navigator.clipboard.writeText(OFFICIAL_PAYMENT_NUMBER);
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
       setCopiedNumber(true);
       setTimeout(() => setCopiedNumber(false), 2500);
     } catch {
@@ -681,6 +688,7 @@ export const CheckoutPage: React.FC = () => {
               })}
             </div>
 
+<<<<<<< HEAD
             {/* MFS Payment Instructions & TrxID Input (Dynamic from Admin Payment Settings) */}
             {isMFSSelected && (
               <div className="rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 space-y-4 shadow-sm animate-fadeIn">
@@ -711,12 +719,34 @@ export const CheckoutPage: React.FC = () => {
                       </h5>
                       <p className="text-[11px] text-slate-500">
                         Complete your payment in 3 simple steps below
+=======
+            {/* MFS Payment Instructions & TrxID Input (Shown when bKash, Nagad, Rocket, or Upay is selected) */}
+            {isMFSSelected && (
+              <div className="rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 space-y-4 shadow-sm animate-fadeIn">
+                {/* Header bar with chosen gateway & Send Money amount */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    {formData.paymentMethod === 'bKash' && <BkashLogo className="w-8 h-8 rounded-xl shadow-xs" />}
+                    {formData.paymentMethod === 'Nagad' && <NagadLogo className="w-8 h-8 rounded-xl shadow-xs" />}
+                    {formData.paymentMethod === 'Rocket' && <RocketLogo className="w-8 h-8 rounded-xl shadow-xs" />}
+                    {formData.paymentMethod === 'Upay' && <UpayLogo className="w-8 h-8 rounded-xl shadow-xs" />}
+                    <div>
+                      <h5 className="font-black text-sm text-slate-900 flex items-center gap-1.5">
+                        <span>{formData.paymentMethod} পেমেন্ট নির্দেশিকা</span>
+                      </h5>
+                      <p className="text-[11px] text-slate-500">
+                        নিচের ৩টি সহজ ধাপে আপনার পেমেন্ট সম্পন্ন করুন
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
                       </p>
                     </div>
                   </div>
 
                   <div className="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-xs flex items-center gap-1.5 shadow-2xs">
+<<<<<<< HEAD
                     <span className="text-[10px] uppercase font-bold text-amber-700">Total Amount:</span>
+=======
+                    <span className="text-[10px] uppercase font-bold text-amber-700">Send Money মোট:</span>
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
                     <span className="text-sm font-black text-amber-900">৳{grandTotal.toLocaleString()}</span>
                   </div>
                 </div>
@@ -726,10 +756,17 @@ export const CheckoutPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">
+<<<<<<< HEAD
                         1
                       </span>
                       <span className="font-extrabold text-xs text-slate-800">
                         My Computer Official Payment Number
+=======
+                        ১
+                      </span>
+                      <span className="font-extrabold text-xs text-slate-800">
+                        মাই কম্পিউটার অফিসিয়াল নম্বর (টাকা গ্রহণকারী)
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
                       </span>
                     </div>
                     <span className="text-[10px] text-slate-400 font-semibold hidden sm:inline">Store Payment Number</span>
@@ -738,10 +775,17 @@ export const CheckoutPage: React.FC = () => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white p-3 rounded-lg border border-slate-200">
                     <div>
                       <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">
+<<<<<<< HEAD
                         Official {activePaymentMethod?.label || formData.paymentMethod} Number:
                       </span>
                       <span className="font-mono text-lg sm:text-xl font-black text-blue-700 tracking-wider">
                         {activeAccountNumber}
+=======
+                        অফিসিয়াল {formData.paymentMethod} নম্বর:
+                      </span>
+                      <span className="font-mono text-lg sm:text-xl font-black text-blue-700 tracking-wider">
+                        {OFFICIAL_PAYMENT_NUMBER}
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
                       </span>
                     </div>
 
@@ -757,21 +801,33 @@ export const CheckoutPage: React.FC = () => {
                       {copiedNumber ? (
                         <>
                           <Check className="w-4 h-4 text-white" />
+<<<<<<< HEAD
                           <span>Copied!</span>
+=======
+                          <span>নম্বর কপি হয়েছে!</span>
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
                         </>
                       ) : (
                         <>
                           <Copy className="w-4 h-4" />
+<<<<<<< HEAD
                           <span>Copy Number</span>
+=======
+                          <span>নম্বর কপি করুন</span>
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
                         </>
                       )}
                     </button>
                   </div>
 
                   <p className="text-[11px] text-slate-500 pl-1 leading-relaxed">
+<<<<<<< HEAD
                     {activePaymentMethod?.tagline && activePaymentMethod.tagline !== `Pay via ${activePaymentMethod.label}`
                       ? activePaymentMethod.tagline
                       : <>Send <strong>৳{grandTotal.toLocaleString()}</strong> via {activePaymentMethod?.label || formData.paymentMethod} to the number above.</>}
+=======
+                    আপনার {formData.paymentMethod} অ্যাপ বা ডায়াল কোড ব্যবহার করে উপরের নম্বরে <strong>৳{grandTotal.toLocaleString()}</strong> টাকা Send Money করুন।
+>>>>>>> 10ed088e062dfbb139233168d8335bf723d36470
                   </p>
                 </div>
 
