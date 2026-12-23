@@ -1,0 +1,102 @@
+{
+  "navbar": {
+    "logoUrl": "/uploads/mc-1797800715716-lkzzxc.png",
+    "logoHeight": 72,
+    "brandName": "MY COMPUTER",
+    "tagline": "Leading Technology Retailer & System Integrator",
+    "hotline": "+8801400523305"
+  },
+  "cardAppearance": {
+    "imageRatio": "1/1",
+    "borderRadius": "24px",
+    "shadow": "shadow-xs",
+    "hoverEffect": "lift",
+    "showSpecs": true,
+    "showWarrantyBadge": true,
+    "imageAspectRatio": "square",
+    "shadowIntensity": "medium",
+    "showKeySpecs": true
+  },
+  "homepageSections": [
+    {
+      "id": "hero-slider",
+      "name": "Hero Banner Slider",
+      "title": "",
+      "subtitle": "",
+      "isVisible": true,
+      "order": 1
+    },
+    {
+      "id": "category-grid",
+      "name": "Featured Categories Grid",
+      "title": "Featured Categories",
+      "subtitle": "Explore genuine technology components",
+      "isVisible": true,
+      "order": 2
+    },
+    {
+      "id": "best-sellers",
+      "name": "Best-Selling Hardware",
+      "title": "Best-Selling Hardware & Tech",
+      "subtitle": "Curated enterprise & consumer hardware with verified official warranty",
+      "isVisible": true,
+      "order": 3
+    },
+    {
+      "id": "ezviz-cameras",
+      "name": "EZVIZ Smart Cameras Showcase",
+      "title": "Smart Home & AI Cameras",
+      "subtitle": "Leading surveillance technology",
+      "isVisible": true,
+      "order": 4
+    },
+    {
+      "id": "featured-products",
+      "name": "Category Highlights",
+      "title": "Explore Premium Tech",
+      "subtitle": "Curated by department",
+      "isVisible": true,
+      "order": 5
+    },
+    {
+      "id": "networking",
+      "name": "High-Speed Networking",
+      "title": "High-Speed Networking & Wi-Fi 6",
+      "subtitle": "Gigabit routers and fiber solutions",
+      "isVisible": true,
+      "order": 6
+    },
+    {
+      "id": "gaming-zone",
+      "name": "Gaming Zone & High FPS Gear",
+      "title": "Esports Gaming Gear",
+      "subtitle": "Top tier mechanical gear",
+      "isVisible": true,
+      "order": 7
+    }
+  ],
+  "footer": {
+    "aboutText": "My Computer is Bangladesh’s premier technology destination.",
+    "hotline": "+8801400523305",
+    "email": "salesmycomputer2025@gmail.com",
+    "openingHours": "প্রতিদিন: সকাল ১০:০০ - রাত ৮:০০",
+    "branch1Title": "সাতক্ষীরা ব্রাঞ্চ",
+    "branch1": "সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে",
+    "branch1Phone": "+880 1400-523305",
+    "branch2Title": "যশোর ব্রাঞ্চ",
+    "branch2": "যশোর জেস টাওয়ার লিফটের ৪",
+    "branch2Phone": "+880 1400-523305",
+    "storeAddress": "সাতক্ষীরা নারিকেল তলা ট্রাক স্ট্যান্ডের অপোজিট সাইডে | যশোর জেস টাওয়ার লিফটের ৪",
+    "showAcceptedPayments": false,
+    "tradeLicense": "TRAD/DNCC/024881/2023",
+    "taxId": "748192038102",
+    "copyright": "© 2026 My Computer BD Ltd. All Rights Reserved.",
+    "copyrightText": "© 2026 My Computer BD Ltd. All Rights Reserved.",
+    "socialLinks": {
+      "facebook": "https://facebook.com",
+      "youtube": "https://youtube.com",
+      "whatsapp": "+8801400523305"
+    }
+  },
+  "updatedAt": "2026-12-20T21:05:38.861Z"
+}
