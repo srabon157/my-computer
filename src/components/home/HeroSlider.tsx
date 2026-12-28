@@ -7,13 +7,6 @@ import {
   type SpatialCardItem,
 } from '../ui/spatial-card-carousel';
 import {
-  Sparkles,
-  Cpu,
-  Tv2,
-  HardDrive,
-  Fan,
-  Box,
-  Monitor,
   ArrowRight,
   Flame
 } from 'lucide-react';
@@ -71,16 +64,6 @@ export const HeroSlider: React.FC = () => {
       setCurrentView('shop');
     }
   };
-
-  const quickCategories = [
-    { label: language === 'EN' ? 'Processors' : 'প্রসেসর', cat: 'components', icon: Cpu },
-    { label: language === 'EN' ? 'Graphics Cards' : 'গ্রাফিক্স কার্ড', cat: 'components', icon: Tv2 },
-    { label: language === 'EN' ? 'RAM & Memory' : 'র‍্যাম মেমোরি', cat: 'components', icon: Sparkles },
-    { label: language === 'EN' ? 'SSD & Storage' : 'এসএসডি স্টোরেজ', cat: 'storage', icon: HardDrive },
-    { label: language === 'EN' ? 'Cooling Systems' : 'লিকুইড কুলার', cat: 'components', icon: Fan },
-    { label: language === 'EN' ? 'Casings' : 'গেমিং কেসিং', cat: 'components', icon: Box },
-    { label: language === 'EN' ? 'Monitors' : 'মনিটর', cat: 'monitors', icon: Monitor },
-  ];
 
   return (
     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-sky-50/40 to-blue-50/50 border border-blue-200/80 shadow-[0_20px_50px_-15px_rgba(37,99,235,0.08)] text-slate-900 transition-colors duration-500">

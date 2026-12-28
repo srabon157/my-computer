@@ -14,9 +14,6 @@ import {
   CheckCircle,
   ChevronRight,
   Zap,
-  RotateCcw,
-  Building2,
-  MessageCircleQuestion,
   X,
   ChevronLeft
 } from 'lucide-react';

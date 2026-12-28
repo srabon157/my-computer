@@ -6,7 +6,7 @@ import { MonitorSectionView } from './MonitorSectionView';
 import { Grid, List, Search, X, SlidersHorizontal } from 'lucide-react';
 
 export const ShopPage: React.FC = () => {
-  const { filteredProducts, filters, setFilters, resetFilters, language } = useStore();
+  const { filteredProducts, filters, setFilters, resetFilters } = useStore();
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
