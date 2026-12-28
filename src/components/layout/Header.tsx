@@ -53,6 +53,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
+  const [expandedMobileCat, setExpandedMobileCat] = useState<string | null>(null);
+  const [expandedMobileSub, setExpandedMobileSub] = useState<string | null>(null);
   const [selectedSearchCategory, setSelectedSearchCategory] = useState<string>('all');
   const [searchFocused, setSearchFocused] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -894,21 +896,170 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCart }) => {
                 </button>
               </div>
 
-              {/* Mobile Category List */}
+              {/* Mobile Category List with Multi-Level Accordion Dropdowns */}
               <div className="py-4 space-y-1">
-                {mainNavItems.map(item => (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      item.onClick();
-                      setMobileMenuOpen(false);
-                    }}
-                    className="w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold text-slate-800 hover:bg-slate-100 flex items-center justify-between"
-                  >
-                    <span>{item.label}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                  </button>
-                ))}
+                {mainNavItems.map(item => {
+                  const menuData = categoryMenuTree[item.id];
+                  const hasDropdown = Boolean(menuData && menuData.subcategories.length > 0);
+                  const isCatExpanded = expandedMobileCat === item.id;
+                  const navCategoryMap: Record<string, string> = {
+                    'desktop-laptop': 'laptop',
+                    'components': 'processor',
+                    'monitors': 'monitor',
+                    'storage': 'storage',
+                    'networking': 'networking',
+                    'camera': 'camera',
+                    'accessories': 'accessories',
+                    'printers': 'office-equipment',
+                    'gaming': 'gaming',
+                    'earbuds-headphones': 'earbuds-headphones',
+                  };
+                  const targetCategory = navCategoryMap[item.id] || item.id;
+
+                  return (
+                    <div key={item.id} className="rounded-xl overflow-hidden">
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (hasDropdown) {
+                              setExpandedMobileCat(prev => (prev === item.id ? null : item.id));
+                              setExpandedMobileSub(null);
+                            } else {
+                              item.onClick();
+                              setMobileMenuOpen(false);
+                            }
+                          }}
+                          className={`w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between transition-colors cursor-pointer ${
+                            isCatExpanded
+                              ? 'bg-blue-50 text-blue-700'
+                              : 'text-slate-800 hover:bg-slate-100'
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          {hasDropdown ? (
+                            <span
+                              className={`text-[10px] transition-transform duration-200 ${
+                                isCatExpanded ? 'rotate-90 text-blue-600' : 'text-slate-400'
+                              }`}
+                            >
+                              ▸
+                            </span>
+                          ) : (
+                            <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                          )}
+                        </button>
+                      </div>
+
+                      {/* Level 1: Subcategories */}
+                      {hasDropdown && isCatExpanded && (
+                        <div className="pl-3 pr-1 py-1.5 space-y-1 bg-slate-50/70 rounded-b-xl border-l-2 border-blue-500/60 ml-2 mt-0.5 animate-in fade-in duration-150">
+                          {menuData.subcategories.map(sub => {
+                            const isSubExpanded = expandedMobileSub === `${item.id}:${sub.key}`;
+                            const hasBrands = sub.brands.length > 0;
+                            return (
+                              <div key={sub.key}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (hasBrands) {
+                                      setExpandedMobileSub(prev =>
+                                        prev === `${item.id}:${sub.key}` ? null : `${item.id}:${sub.key}`
+                                      );
+                                    } else {
+                                      setFilters(prev => ({
+                                        ...prev,
+                                        category: targetCategory,
+                                        subcategory: sub.key === 'general' ? null : sub.key,
+                                        brand: [],
+                                      }));
+                                      setMobileMenuOpen(false);
+                                      setCurrentView('shop');
+                                    }
+                                  }}
+                                  className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                                    isSubExpanded
+                                      ? 'bg-blue-600 text-white'
+                                      : 'text-slate-700 hover:bg-slate-200/70'
+                                  }`}
+                                >
+                                  <span className="truncate">{sub.label}</span>
+                                  {hasBrands && (
+                                    <span
+                                      className={`text-[10px] transition-transform duration-200 ${
+                                        isSubExpanded ? 'rotate-90 text-white' : 'text-slate-400'
+                                      }`}
+                                    >
+                                      ▸
+                                    </span>
+                                  )}
+                                </button>
+
+                                {/* Level 2: Brands inside Subcategory */}
+                                {hasBrands && isSubExpanded && (
+                                  <div className="pl-3 pr-1 py-1 space-y-0.5 border-l border-blue-300 ml-2 mt-0.5 animate-in fade-in duration-150">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setFilters(prev => ({
+                                          ...prev,
+                                          category: targetCategory,
+                                          subcategory: sub.key === 'general' ? null : sub.key,
+                                          brand: [],
+                                        }));
+                                        setMobileMenuOpen(false);
+                                        setCurrentView('shop');
+                                      }}
+                                      className="w-full px-2.5 py-1.5 rounded-md text-left text-[11px] font-bold text-blue-600 hover:bg-blue-50 cursor-pointer"
+                                    >
+                                      All {sub.label}
+                                    </button>
+                                    {sub.brands.map(brand => (
+                                      <button
+                                        key={brand.name}
+                                        type="button"
+                                        onClick={() => {
+                                          setFilters(prev => ({
+                                            ...prev,
+                                            category: targetCategory,
+                                            subcategory: sub.key === 'general' ? null : sub.key,
+                                            brand: [brand.name],
+                                          }));
+                                          setMobileMenuOpen(false);
+                                          setCurrentView('shop');
+                                        }}
+                                        className="w-full px-2.5 py-1.5 rounded-md text-left text-[11px] font-medium text-slate-700 hover:bg-blue-600 hover:text-white transition-colors cursor-pointer"
+                                      >
+                                        {brand.name}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFilters(prev => ({
+                                ...prev,
+                                category: targetCategory,
+                                subcategory: null,
+                                brand: [],
+                              }));
+                              setMobileMenuOpen(false);
+                              setCurrentView('shop');
+                            }}
+                            className="w-full px-2.5 py-2 rounded-lg text-left text-[11px] font-bold text-blue-600 hover:bg-blue-50 cursor-pointer"
+                          >
+                            Show All {item.label}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

@@ -28,10 +28,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
         aria-hidden="true" 
       />
 
-      <div className="relative bg-white w-full max-w-md h-full flex flex-col justify-between shadow-2xl border-l border-slate-200 z-10">
+      <div className="relative bg-white w-full sm:max-w-md h-full flex flex-col justify-between shadow-2xl border-l border-slate-200 z-10 animate-in slide-in-from-right duration-300">
         
         {/* Header */}
-        <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
+        <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
           <div className="flex items-center space-x-2.5">
             <div className="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center">
               <ShoppingCart className="w-4 h-4" />

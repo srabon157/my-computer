@@ -56,7 +56,8 @@ import {
   Store,
   Key,
   Sparkles,
-  CreditCard
+  CreditCard,
+  Menu
 } from 'lucide-react';
 
 interface OrderItem {
@@ -231,6 +232,9 @@ export const AdminDashboard: React.FC = () => {
   // Storefront Card Preview Modal
   const [isCardPreviewOpen, setIsCardPreviewOpen] = useState(false);
   const [previewProduct, setPreviewProduct] = useState<any | null>(null);
+
+  // Mobile sidebar drawer state
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Delete Confirmation Modal
   const [deleteTargetProduct, setDeleteTargetProduct] = useState<any | null>(null);
@@ -1023,8 +1027,8 @@ export const AdminDashboard: React.FC = () => {
               {/* Order Items Table */}
               <div>
                 <div className="font-bold text-slate-700 uppercase text-[10px] mb-2">Itemized Breakdown</div>
-                <div className="border border-slate-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-left">
+                <div className="border border-slate-200 rounded-xl overflow-x-auto">
+                  <table className="w-full min-w-[460px] text-left">
                     <thead className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase font-bold text-slate-500">
                       <tr>
                         <th className="py-2.5 px-3">Product</th>
@@ -1097,10 +1101,27 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* Main Layout Container */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden relative">
         
+        {/* Mobile Sidebar Backdrop */}
+        {mobileSidebarOpen && (
+          <div
+            onClick={() => setMobileSidebarOpen(false)}
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"
+          />
+        )}
+
         {/* ── LEFT SIDEBAR (Apple Business / Shopify Admin style) ──────── */}
-        <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 border-r border-slate-800 select-none">
+        <aside
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('button')) {
+              setMobileSidebarOpen(false);
+            }
+          }}
+          className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 border-r border-slate-800 select-none transform transition-transform duration-200 ease-out ${
+            mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          }`}
+        >
           
           {/* Sidebar Header with Live DB indicator */}
           <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
@@ -1453,9 +1474,17 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex-1 flex flex-col overflow-hidden">
           
           {/* Top Global Bar */}
-          <header className="h-16 bg-white border-b border-slate-200/90 px-6 sm:px-8 flex items-center justify-between shrink-0 z-10 shadow-2xs">
-            <div className="flex items-center gap-3">
-              <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight capitalize">
+          <header className="h-14 sm:h-16 bg-white border-b border-slate-200/90 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 shrink-0 z-10 shadow-2xs">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(true)}
+                className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 shrink-0 cursor-pointer"
+                aria-label="Open admin menu"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+              <h1 className="text-sm sm:text-base lg:text-lg font-black text-slate-900 tracking-tight capitalize truncate">
                 {activeTab === 'overview' && 'Store Operations & Intelligence'}
                 {activeTab === 'cards' && 'Card Management (Master Grid)'}
                 {activeTab === 'hero-cards' && 'Hero 3D Spatial Carousel & Site Cards'}
@@ -1491,10 +1520,10 @@ export const AdminDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleOpenAddProduct()}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                className="px-2.5 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Product</span>
+                <span className="hidden sm:inline">Add Product</span>
               </button>
             </div>
           </header>

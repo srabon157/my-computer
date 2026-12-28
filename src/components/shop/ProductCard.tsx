@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Product } from '../../types';
 import { useStore } from '../../context/StoreContext';
-import { Heart, GitCompare, Eye, Check, ShieldCheck, Edit2 } from 'lucide-react';
+import { Heart, GitCompare, Eye, Check, ShieldCheck, Edit2, ShoppingCart } from 'lucide-react';
 import { resolveImageUrl, DEFAULT_PLACEHOLDER_IMAGE } from '../../lib/api';
 
 interface ProductCardProps {
@@ -190,23 +190,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </div>
       </div>
 
-      {/* Action: Add to Cart Button */}
+      {/* Action: Animated Add to Cart Button */}
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); handleAddToCart(); }}
-        className={`mt-4 w-full font-bold text-xs py-3 rounded-xl transition-colors duration-150 flex items-center justify-center gap-2 shadow-xs active:scale-[0.98] cursor-pointer ${
+        className={`relative overflow-hidden mt-4 w-full font-bold text-xs py-3 rounded-xl transition-all duration-300 ease-out flex items-center justify-center gap-2 shadow-sm active:scale-[0.96] cursor-pointer touch-manipulation group/cartbtn ${
           addedPulse
-            ? 'bg-emerald-600 text-white scale-[0.98]'
-            : 'bg-slate-900 hover:bg-blue-600 text-white'
+            ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/30 scale-[0.99]'
+            : 'bg-slate-900 hover:bg-blue-600 hover:shadow-lg hover:shadow-blue-500/25 text-white'
         }`}
       >
+        {/* Shimmer sweep on hover */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -translate-x-full group-hover/cartbtn:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
+        />
+
         {addedPulse ? (
-          <>
-            <Check className="w-3.5 h-3.5" />
-            <span>Added to Cart!</span>
-          </>
+          <span className="relative z-10 inline-flex items-center gap-1.5 animate-in zoom-in-75 duration-200">
+            <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center">
+              <Check className="w-3 h-3 stroke-[3]" />
+            </span>
+            <span>{language === 'EN' ? 'Added to Cart!' : 'কার্টে যুক্ত হয়েছে!'}</span>
+          </span>
         ) : (
-          <span>{language === 'EN' ? 'Add to Cart' : 'কার্টে যোগ করুন'}</span>
+          <span className="relative z-10 inline-flex items-center gap-2">
+            <ShoppingCart className="w-3.5 h-3.5 transition-transform duration-300 group-hover/cartbtn:-translate-y-0.5 group-hover/cartbtn:scale-110" />
+            <span>{language === 'EN' ? 'Add to Cart' : 'কার্টে যোগ করুন'}</span>
+          </span>
         )}
       </button>
     </div>
